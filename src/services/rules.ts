@@ -289,6 +289,195 @@ function checkPlatformAwareness(code: string): RuleViolation[] {
   return violations;
 }
 
+// ── New High-Priority Rules ───────────────────────────────────────────
+
+function checkKeyboardHandling(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  const hasTextInput = /<TextInput\b/.test(code);
+  const hasKeyboardAvoiding = /KeyboardAvoidingView/.test(code);
+
+  if (hasTextInput && !hasKeyboardAvoiding) {
+    violations.push({
+      rule: "keyboard-handling",
+      severity: "error",
+      message:
+        "Screen has TextInput but no KeyboardAvoidingView. The keyboard may obscure input fields on iOS/Android.",
+      line: findLine(code, "<TextInput"),
+    });
+  }
+
+  return violations;
+}
+
+function checkAccessibilityLabels(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  const touchableRe = /<(TouchableOpacity|Pressable)\b([^>]*?)(?:\/>|>)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = touchableRe.exec(code)) !== null) {
+    const props = match[2];
+    if (!/accessibilityLabel\s*=/.test(props)) {
+      violations.push({
+        rule: "accessibility-label",
+        severity: "warning",
+        message: `<${match[1]}> is missing accessibilityLabel prop. Screen readers won't be able to describe this element.`,
+        line: findLine(code, match[0]),
+      });
+    }
+  }
+
+  return violations;
+}
+
+function checkEmptyState(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  const hasFlatList = /<FlatList\b/.test(code);
+  const hasScrollWithItems =
+    /<ScrollView\b/.test(code) &&
+    (code.match(/<(View|TouchableOpacity|Pressable)\b/g) || []).length > 4;
+
+  if (hasFlatList || hasScrollWithItems) {
+    const hasEmptyState =
+      /ListEmptyComponent|\.length\s*===?\s*0|empty|noData|no\s*data/i.test(code);
+
+    if (!hasEmptyState) {
+      violations.push({
+        rule: "empty-state",
+        severity: "warning",
+        message:
+          "Screen has a list but no empty state handling. Use FlatList's ListEmptyComponent or a conditional check for empty data.",
+        line: findLine(code, hasFlatList ? "<FlatList" : "<ScrollView"),
+      });
+    }
+  }
+
+  return violations;
+}
+
+function checkLoadingState(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  const hasLoadingVar =
+    /loading|isLoading|isFetching/i.test(code);
+  const hasActivityIndicator = /ActivityIndicator/.test(code);
+
+  if (!hasLoadingVar || !hasActivityIndicator) {
+    violations.push({
+      rule: "loading-state",
+      severity: "warning",
+      message:
+        "Screen has no loading state with ActivityIndicator. Users may see a blank screen while data loads.",
+      line: findLine(code, "return ("),
+    });
+  }
+
+  return violations;
+}
+
+function checkImageSizing(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  const imageRe = /<Image\b([^>]*?)(?:\/>|>)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = imageRe.exec(code)) !== null) {
+    const props = match[1];
+    // Check if there's a style reference we can look up in the stylesheet
+    const styleRef = /style=\{(?:\[?styles\.(\w+))/.exec(props);
+
+    if (styleRef && styleRef[1]) {
+      // Look up the style in StyleSheet.create
+      const sheetMatch = /StyleSheet\.create\(\{([\s\S]*)\}\);?\s*$/m.exec(code);
+      if (sheetMatch) {
+        const styleRe = new RegExp(
+          `${styleRef[1]}\\s*:\\s*\\{([^}]*(?:\\{[^}]*\\}[^}]*)*)\\}`,
+        );
+        const sm = styleRe.exec(sheetMatch[1]);
+        if (sm) {
+          const body = sm[1];
+          const hasSize =
+            /width\s*:/.test(body) && /height\s*:/.test(body);
+          const hasFlex = /flex\s*:/.test(body);
+
+          if (!hasSize && !hasFlex) {
+            violations.push({
+              rule: "image-sizing",
+              severity: "error",
+              message: `Image with style "${styleRef[1]}" has no explicit width/height or flex sizing. Images without dimensions cause layout shifts.`,
+              line: findLine(code, match[0]),
+            });
+          }
+        }
+      }
+    } else {
+      // Inline style or no style — check for width/height in props
+      const hasInlineSize =
+        /width\s*:/.test(props) && /height\s*:/.test(props);
+      if (!hasInlineSize) {
+        violations.push({
+          rule: "image-sizing",
+          severity: "error",
+          message:
+            "Image component has no explicit width/height or style with dimensions. Images without dimensions cause layout shifts.",
+          line: findLine(code, match[0]),
+        });
+      }
+    }
+  }
+
+  return violations;
+}
+
+function checkFlatListKeyExtractor(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  const flatListRe = /<FlatList\b([^>]*(?:\n[^>]*)*?)(?:\/>|>)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = flatListRe.exec(code)) !== null) {
+    const props = match[1];
+    if (!/keyExtractor\s*=/.test(props)) {
+      violations.push({
+        rule: "flatlist-key-extractor",
+        severity: "error",
+        message:
+          "FlatList is missing keyExtractor prop. This causes poor performance and incorrect rendering during list updates.",
+        line: findLine(code, match[0]),
+      });
+    }
+  }
+
+  return violations;
+}
+
+function checkNestedScrollViews(code: string): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+
+  // Count ScrollView occurrences — if more than one, likely nested
+  const scrollViews = code.match(/<ScrollView\b/g);
+
+  if (scrollViews && scrollViews.length > 1) {
+    // Find the second occurrence to report its line
+    const firstIdx = code.indexOf("<ScrollView");
+    const secondIdx = code.indexOf("<ScrollView", firstIdx + 1);
+
+    violations.push({
+      rule: "no-nested-scrollview",
+      severity: "error",
+      message:
+        "Detected multiple ScrollViews which likely indicates nesting. Nested ScrollViews cause gesture conflicts and broken scrolling on both platforms.",
+      line: secondIdx !== -1
+        ? code.slice(0, secondIdx).split("\n").length
+        : undefined,
+    });
+  }
+
+  return violations;
+}
+
 // ── Public API ─────────────────────────────────────────────────────────
 
 export class RulesEngine {
@@ -305,6 +494,13 @@ export class RulesEngine {
       ...checkScrollHandling(code),
       ...checkSpacing(code),
       ...checkPlatformAwareness(code),
+      ...checkKeyboardHandling(code),
+      ...checkAccessibilityLabels(code),
+      ...checkEmptyState(code),
+      ...checkLoadingState(code),
+      ...checkImageSizing(code),
+      ...checkFlatListKeyExtractor(code),
+      ...checkNestedScrollViews(code),
     ];
   }
 }
