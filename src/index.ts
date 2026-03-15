@@ -6,6 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { ProjectStore } from "./services/store.js";
 import { ScreenGenerator } from "./services/generator.js";
 import { RulesEngine } from "./services/rules.js";
+import { ProjectScanner } from "./services/scanner.js";
 import {
   CreateScreenSchema,
   GetScreenSchema,
@@ -14,11 +15,13 @@ import {
   ListScreensSchema,
   ExportScreenSchema,
   UpdateTokensSchema,
+  ScanProjectSchema,
 } from "./schemas/index.js";
 
 const store = new ProjectStore();
 const generator = new ScreenGenerator();
 const rules = new RulesEngine();
+const scanner = new ProjectScanner();
 
 const server = new McpServer({
   name: "mokkoi",
@@ -325,6 +328,54 @@ server.tool(
         },
       ],
     };
+  }
+);
+
+// ── Tool 10: Scan Project ─────────────────────────────────────────────
+
+server.tool(
+  "mokkoi_scan_project",
+  "Scan a React Native / Expo project directory to extract its design system: colors, components, fonts, spacing, and navigation structure",
+  ScanProjectSchema,
+  async (args) => {
+    try {
+      const result = await scanner.scan(args.projectPath, args.maxDepth);
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: JSON.stringify(
+              {
+                success: true,
+                summary: {
+                  filesScanned: result.filesScanned,
+                  uniqueColors: result.colors.length,
+                  components: result.components.length,
+                  fontFamilies: result.fontFamilies.length,
+                  spacingValues: result.spacingPatterns.length,
+                  navigationScreens: result.navigation.length,
+                },
+                ...result,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    } catch (error) {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: JSON.stringify({
+              error: `Failed to scan project: ${error instanceof Error ? error.message : String(error)}`,
+            }),
+          },
+        ],
+        isError: true,
+      };
+    }
   }
 );
 

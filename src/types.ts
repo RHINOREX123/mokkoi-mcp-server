@@ -53,6 +53,16 @@ export interface Project {
   updatedAt: string;
 }
 
+export interface ProjectScanResult {
+  projectPath: string;
+  filesScanned: number;
+  colors: { value: string; count: number; files: string[] }[];
+  components: { name: string; type: "default" | "named"; file: string }[];
+  fontFamilies: { value: string; count: number; files: string[] }[];
+  spacingPatterns: { value: number; count: number; property: string }[];
+  navigation: { screenName: string; file: string }[];
+}
+
 export type RuleSeverity = "error" | "warning";
 
 export interface RuleViolation {

@@ -75,6 +75,21 @@ export const ExportScreenSchema = {
     .describe("Export format"),
 };
 
+export const ScanProjectSchema = {
+  projectPath: z
+    .string()
+    .min(1)
+    .describe("Absolute path to the React Native / Expo project directory"),
+  maxDepth: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .default(5)
+    .describe("Maximum directory depth to scan (default 5)"),
+};
+
 export const UpdateTokensSchema = {
   background: hexColor.optional().describe("Background color (hex)"),
   surface: hexColor.optional().describe("Surface/card color (hex)"),
