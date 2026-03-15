@@ -1,0 +1,54 @@
+export interface DesignTokens {
+  background: string;
+  surface: string;
+  primary: string;
+  accent: string;
+  text: string;
+  textSecondary: string;
+  border: string;
+  error: string;
+  success: string;
+}
+
+export type ScreenCategory =
+  | "auth"
+  | "settings"
+  | "profile"
+  | "dashboard"
+  | "list"
+  | "detail"
+  | "form"
+  | "onboarding"
+  | "other";
+
+export type AppCategory =
+  | "social"
+  | "ecommerce"
+  | "productivity"
+  | "health"
+  | "finance"
+  | "education"
+  | "entertainment"
+  | "other";
+
+export interface Screen {
+  id: string;
+  name: string;
+  category: ScreenCategory;
+  description: string;
+  components: string[];
+  code: string;
+  tokens: DesignTokens;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  appCategory: AppCategory;
+  screens: Map<string, Screen>;
+  tokens: DesignTokens;
+  createdAt: string;
+  updatedAt: string;
+}
