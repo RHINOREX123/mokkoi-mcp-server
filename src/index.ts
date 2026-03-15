@@ -45,6 +45,7 @@ server.tool(
       description: args.description,
       components: args.components,
       tokens,
+      appCategory: store.getProject().appCategory,
     });
 
     const violations = rules.validate(code, tokens);
@@ -149,6 +150,7 @@ server.tool(
         description: args.description ?? existing.description,
         components: args.components ?? existing.components,
         tokens: store.getTokens(),
+        appCategory: store.getProject().appCategory,
       });
     }
 

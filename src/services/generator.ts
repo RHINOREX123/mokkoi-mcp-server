@@ -1,4 +1,4 @@
-import type { DesignTokens, ScreenCategory } from "../types.js";
+import type { DesignTokens, ScreenCategory, AppCategory } from "../types.js";
 
 interface GenerateParams {
   name: string;
@@ -6,11 +6,24 @@ interface GenerateParams {
   description: string;
   components: string[];
   tokens: DesignTokens;
+  appCategory?: AppCategory;
+}
+
+interface AppCategoryFlavor {
+  dashboardMetrics: { label: string; value: string; change: string }[];
+  dashboardTitle: string;
+  dashboardSubtitle: string;
+  listItems: { title: string; subtitle: string }[];
+  profileStats: { label: string; value: string }[];
+  quickActions: { icon: string; label: string }[];
+  recentActivity: { title: string; description: string; time: string; icon: string }[];
+  homeGreetingSuffix: string;
 }
 
 export class ScreenGenerator {
   generate(params: GenerateParams): string {
     const hint = `${params.name} ${params.description}`.toLowerCase();
+    const app = params.appCategory;
 
     switch (params.category) {
       case "auth":
@@ -20,26 +33,30 @@ export class ScreenGenerator {
       case "settings":
         return this.generateSettingsScreen(params);
       case "profile":
-        if (/social|tab|posts.?media/.test(hint))
+        if (/social|tab|posts.?media/.test(hint) || app === "social")
           return this.generateSocialProfileScreen(params);
         return this.generateProfileScreen(params);
       case "dashboard":
         if (/home|feed/.test(hint)) return this.generateHomeScreen(params);
-        if (/wallet|balance|fintech/.test(hint))
+        if (/wallet|balance|fintech/.test(hint) || app === "finance")
           return this.generateWalletScreen(params);
-        if (/activity|rings|fitness|streak|progress.?ring/.test(hint))
+        if (/activity|rings|fitness|streak|progress.?ring/.test(hint) || app === "health")
           return this.generateActivityRingsScreen(params);
         return this.generateDashboardScreen(params);
       case "list":
         if (/notif/.test(hint))
           return this.generateNotificationsScreen(params);
-        if (/transaction|payment/.test(hint))
+        if (/transaction|payment/.test(hint) || app === "finance")
           return this.generateTransactionHistoryScreen(params);
-        if (/product|shop|catalog/.test(hint))
+        if (/product|shop|catalog/.test(hint) || app === "ecommerce")
           return this.generateProductListingScreen(params);
+        if (app === "health")
+          return this.generateWorkoutTrackerScreen(params);
+        if (app === "social")
+          return this.generateUserFeedScreen(params);
         return this.generateListScreen(params);
       case "detail":
-        if (/product|shop|ecommerce/.test(hint))
+        if (/product|shop|ecommerce/.test(hint) || app === "ecommerce")
           return this.generateProductDetailScreen(params);
         return this.generateDetailScreen(params);
       case "form":
@@ -76,6 +93,189 @@ export class ScreenGenerator {
     return name
       .replace(/[-_\s]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ""))
       .replace(/^./, (c) => c.toUpperCase());
+  }
+
+  private getAppCategoryFlavor(appCategory?: AppCategory): AppCategoryFlavor | null {
+    switch (appCategory) {
+      case "health":
+        return {
+          dashboardMetrics: [
+            { label: 'Steps Today', value: '8,432', change: '+18%' },
+            { label: 'Calories Burned', value: '1,847', change: '+12%' },
+            { label: 'Active Minutes', value: '64', change: '+25%' },
+            { label: 'Workout Streak', value: '12 days', change: '+3' },
+          ],
+          dashboardTitle: 'Activity',
+          dashboardSubtitle: 'Your fitness overview',
+          listItems: [
+            { title: 'Morning Run', subtitle: '5.2 km \u00b7 32 min \u00b7 420 cal' },
+            { title: 'Strength Training', subtitle: 'Upper body \u00b7 45 min \u00b7 380 cal' },
+            { title: 'Yoga Session', subtitle: 'Flexibility \u00b7 30 min \u00b7 150 cal' },
+            { title: 'Cycling', subtitle: '12 km \u00b7 40 min \u00b7 510 cal' },
+            { title: 'HIIT Workout', subtitle: 'Full body \u00b7 25 min \u00b7 340 cal' },
+            { title: 'Swimming', subtitle: '1.5 km \u00b7 35 min \u00b7 450 cal' },
+            { title: 'Evening Walk', subtitle: '3.1 km \u00b7 28 min \u00b7 180 cal' },
+            { title: 'Meditation', subtitle: 'Mindfulness \u00b7 15 min \u00b7 20 cal' },
+            { title: 'Stretching', subtitle: 'Recovery \u00b7 20 min \u00b7 60 cal' },
+            { title: 'Dance Cardio', subtitle: 'Fun workout \u00b7 30 min \u00b7 290 cal' },
+          ],
+          profileStats: [
+            { label: 'Workouts', value: '248' },
+            { label: 'Streak', value: '12' },
+            { label: 'Calories', value: '84K' },
+          ],
+          quickActions: [
+            { icon: '\\uD83C\\uDFC3', label: 'Start Run' },
+            { icon: '\\uD83D\\uDCAA', label: 'Workout' },
+            { icon: '\\uD83C\\uDFAF', label: 'Goals' },
+            { icon: '\\uD83D\\uDCC8', label: 'Progress' },
+            { icon: '\\u2764\\uFE0F', label: 'Heart Rate' },
+            { icon: '\\uD83E\\uDDD8', label: 'Meditate' },
+          ],
+          recentActivity: [
+            { title: 'Workout completed', description: 'Morning run \u2014 5.2 km in 32 min', time: '2h ago', icon: '\\uD83C\\uDFC3' },
+            { title: 'New personal best', description: 'Fastest 5K \u2014 28:45', time: '2h ago', icon: '\\uD83C\\uDFC6' },
+            { title: 'Goal reached', description: '10,000 steps daily goal achieved', time: '5h ago', icon: '\\uD83C\\uDFAF' },
+            { title: 'Streak milestone', description: '12-day workout streak!', time: '1d ago', icon: '\\uD83D\\uDD25' },
+            { title: 'Weekly summary', description: '6 workouts, 2,840 cal burned', time: '2d ago', icon: '\\uD83D\\uDCCA' },
+          ],
+          homeGreetingSuffix: 'Ready to crush your goals today?',
+        };
+      case "finance":
+        return {
+          dashboardMetrics: [
+            { label: 'Total Balance', value: '\\$24,831', change: '+3.2%' },
+            { label: 'Monthly Spending', value: '\\$2,147', change: '-8%' },
+            { label: 'Investments', value: '\\$12,450', change: '+5.1%' },
+            { label: 'Savings Goal', value: '68%', change: '+12%' },
+          ],
+          dashboardTitle: 'Portfolio',
+          dashboardSubtitle: 'Your financial overview',
+          listItems: [
+            { title: 'Grocery Store', subtitle: '-\\$84.32 \u00b7 Debit \u00b7 Today' },
+            { title: 'Salary Deposit', subtitle: '+\\$4,200.00 \u00b7 Direct deposit' },
+            { title: 'Netflix', subtitle: '-\\$15.99 \u00b7 Subscription \u00b7 Monthly' },
+            { title: 'Transfer to Savings', subtitle: '-\\$500.00 \u00b7 Auto transfer' },
+            { title: 'Electric Bill', subtitle: '-\\$127.50 \u00b7 Utility payment' },
+            { title: 'Dividend Income', subtitle: '+\\$32.18 \u00b7 AAPL stock' },
+            { title: 'Restaurant', subtitle: '-\\$45.80 \u00b7 Credit card' },
+            { title: 'Freelance Payment', subtitle: '+\\$850.00 \u00b7 Bank transfer' },
+            { title: 'Insurance', subtitle: '-\\$189.00 \u00b7 Auto debit' },
+            { title: 'ATM Withdrawal', subtitle: '-\\$200.00 \u00b7 Cash' },
+          ],
+          profileStats: [
+            { label: 'Net Worth', value: '\\$24.8K' },
+            { label: 'Credit Score', value: '742' },
+            { label: 'Accounts', value: '5' },
+          ],
+          quickActions: [
+            { icon: '\\uD83D\\uDCB3', label: 'Pay' },
+            { icon: '\\uD83D\\uDCB0', label: 'Transfer' },
+            { icon: '\\uD83D\\uDCC8', label: 'Invest' },
+            { icon: '\\uD83C\\uDFE6', label: 'Accounts' },
+            { icon: '\\uD83D\\uDCB1', label: 'Exchange' },
+            { icon: '\\uD83D\\uDCC4', label: 'Statements' },
+          ],
+          recentActivity: [
+            { title: 'Payment sent', description: '\\$84.32 to Grocery Store', time: '1h ago', icon: '\\uD83D\\uDCB3' },
+            { title: 'Salary received', description: '+\\$4,200.00 deposited', time: '3h ago', icon: '\\uD83D\\uDCB0' },
+            { title: 'Investment update', description: 'AAPL up 2.3% today', time: '5h ago', icon: '\\uD83D\\uDCC8' },
+            { title: 'Bill reminder', description: 'Electric bill due in 3 days', time: '1d ago', icon: '\\u26A1' },
+            { title: 'Budget alert', description: 'Dining out 80% of monthly limit', time: '1d ago', icon: '\\u26A0\\uFE0F' },
+          ],
+          homeGreetingSuffix: 'Your finances are looking healthy.',
+        };
+      case "social":
+        return {
+          dashboardMetrics: [
+            { label: 'Followers', value: '2,451', change: '+128' },
+            { label: 'Posts', value: '342', change: '+5' },
+            { label: 'Likes Today', value: '1.2K', change: '+32%' },
+            { label: 'Stories Views', value: '856', change: '+15%' },
+          ],
+          dashboardTitle: 'Activity',
+          dashboardSubtitle: 'Your social stats',
+          listItems: [
+            { title: 'Emma liked your photo', subtitle: 'Beach sunset \u00b7 2 min ago' },
+            { title: 'Alex commented', subtitle: '"Great shot!" \u00b7 5 min ago' },
+            { title: 'New follower: @designpro', subtitle: 'UI/UX Designer \u00b7 12 min ago' },
+            { title: 'Your story was shared', subtitle: 'By @traveler_jane \u00b7 30 min ago' },
+            { title: 'Tag in a post', subtitle: '@photocrew tagged you \u00b7 1h ago' },
+            { title: 'Message from Maya', subtitle: '"Hey, are you free later?" \u00b7 2h ago' },
+            { title: 'Your reel went viral', subtitle: '10K views in 3 hours \u00b7 3h ago' },
+            { title: 'Group invite', subtitle: 'Photography Club \u00b7 5h ago' },
+            { title: 'Live video ended', subtitle: '234 viewers \u00b7 Yesterday' },
+            { title: 'Memory: 1 year ago', subtitle: 'Trip to Tokyo \u00b7 Yesterday' },
+          ],
+          profileStats: [
+            { label: 'Posts', value: '342' },
+            { label: 'Followers', value: '2.4K' },
+            { label: 'Following', value: '891' },
+          ],
+          quickActions: [
+            { icon: '\\uD83D\\uDCDD', label: 'New Post' },
+            { icon: '\\uD83D\\uDCF7', label: 'Story' },
+            { icon: '\\uD83D\\uDCAC', label: 'Messages' },
+            { icon: '\\uD83D\\uDD0D', label: 'Explore' },
+            { icon: '\\u2764\\uFE0F', label: 'Likes' },
+            { icon: '\\uD83D\\uDC65', label: 'Friends' },
+          ],
+          recentActivity: [
+            { title: 'New likes', description: '24 people liked your recent post', time: '5m ago', icon: '\\u2764\\uFE0F' },
+            { title: 'Comment reply', description: 'Alex replied to your comment', time: '15m ago', icon: '\\uD83D\\uDCAC' },
+            { title: 'Friend suggestion', description: 'You may know @artsy_sam', time: '1h ago', icon: '\\uD83D\\uDC64' },
+            { title: 'Story mention', description: '@maya mentioned you in their story', time: '2h ago', icon: '\\uD83D\\uDCF7' },
+            { title: 'Trending post', description: 'Your photo is trending in #sunset', time: '3h ago', icon: '\\uD83D\\uDD25' },
+          ],
+          homeGreetingSuffix: "Here\\'s what\\'s happening in your world.",
+        };
+      case "ecommerce":
+        return {
+          dashboardMetrics: [
+            { label: 'Cart Items', value: '3', change: '' },
+            { label: 'Wishlist', value: '12', change: '+2' },
+            { label: 'Orders', value: '8', change: '' },
+            { label: 'Reward Points', value: '2,450', change: '+120' },
+          ],
+          dashboardTitle: 'Shop',
+          dashboardSubtitle: 'Your shopping summary',
+          listItems: [
+            { title: 'Wireless Headphones', subtitle: '\\$79.99 \u00b7 \u2605 4.8 \u00b7 Free shipping' },
+            { title: 'Running Shoes', subtitle: '\\$129.00 \u00b7 \u2605 4.6 \u00b7 2 colors' },
+            { title: 'Smart Watch', subtitle: '\\$249.99 \u00b7 \u2605 4.7 \u00b7 Best seller' },
+            { title: 'Backpack', subtitle: '\\$59.99 \u00b7 \u2605 4.5 \u00b7 In stock' },
+            { title: 'Sunglasses', subtitle: '\\$34.99 \u00b7 \u2605 4.3 \u00b7 50% off' },
+            { title: 'Phone Case', subtitle: '\\$19.99 \u00b7 \u2605 4.9 \u00b7 Top rated' },
+            { title: 'Water Bottle', subtitle: '\\$24.99 \u00b7 \u2605 4.7 \u00b7 Eco-friendly' },
+            { title: 'Desk Lamp', subtitle: '\\$44.99 \u00b7 \u2605 4.4 \u00b7 LED' },
+            { title: 'Notebook Set', subtitle: '\\$12.99 \u00b7 \u2605 4.6 \u00b7 3-pack' },
+            { title: 'USB-C Cable', subtitle: '\\$9.99 \u00b7 \u2605 4.8 \u00b7 Fast charge' },
+          ],
+          profileStats: [
+            { label: 'Orders', value: '23' },
+            { label: 'Wishlist', value: '12' },
+            { label: 'Reviews', value: '8' },
+          ],
+          quickActions: [
+            { icon: '\\uD83D\\uDED2', label: 'Cart' },
+            { icon: '\\u2764\\uFE0F', label: 'Wishlist' },
+            { icon: '\\uD83D\\uDCE6', label: 'Orders' },
+            { icon: '\\uD83C\\uDF81', label: 'Deals' },
+            { icon: '\\uD83C\\uDF1F', label: 'Rewards' },
+            { icon: '\\uD83D\\uDD0D', label: 'Search' },
+          ],
+          recentActivity: [
+            { title: 'Order shipped', description: 'Wireless Headphones \u2014 arriving Thursday', time: '1h ago', icon: '\\uD83D\\uDCE6' },
+            { title: 'Price drop', description: 'Smart Watch now \\$199.99 (-20%)', time: '3h ago', icon: '\\uD83D\\uDCB0' },
+            { title: 'Back in stock', description: 'Running Shoes \u2014 your size available', time: '5h ago', icon: '\\u2705' },
+            { title: 'Review reminder', description: 'Rate your recent purchase', time: '1d ago', icon: '\\u2B50' },
+            { title: 'Flash sale', description: '40% off electronics \u2014 ends tonight', time: '1d ago', icon: '\\u26A1' },
+          ],
+          homeGreetingSuffix: "Check out today\\'s deals.",
+        };
+      default:
+        return null;
+    }
   }
 
   // ── Login / Auth Screen ──────────────────────────────────────────────
@@ -827,6 +1027,13 @@ export default ${name};
   private generateProfileScreen(p: GenerateParams): string {
     const name = this.toPascalCase(p.name);
     const t = p.tokens;
+    const flavor = this.getAppCategoryFlavor(p.appCategory);
+    const profileStats = flavor?.profileStats ?? [
+      { label: 'Posts', value: '128' },
+      { label: 'Followers', value: '1.2K' },
+      { label: 'Following', value: '340' },
+    ];
+    const profileStatsJson = JSON.stringify(profileStats);
 
     return `import React from 'react';
 import {
@@ -858,11 +1065,7 @@ const ${name} = () => {
         </View>
 
         <View style={styles.statsRow}>
-          {[
-            { label: 'Posts', value: '128' },
-            { label: 'Followers', value: '1.2K' },
-            { label: 'Following', value: '340' },
-          ].map((stat, i) => (
+          {(${profileStatsJson} as { label: string; value: string }[]).map((stat, i) => (
             <View key={i} style={styles.statItem}>
               <Text style={styles.statValue}>{stat.value}</Text>
               <Text style={styles.statLabel}>{stat.label}</Text>
@@ -929,6 +1132,15 @@ export default ${name};
   private generateDashboardScreen(p: GenerateParams): string {
     const name = this.toPascalCase(p.name);
     const t = p.tokens;
+    const flavor = this.getAppCategoryFlavor(p.appCategory);
+    const metrics = flavor?.dashboardMetrics ?? [
+      { label: 'Total Users', value: '2,451', change: '+12%' },
+      { label: 'Revenue', value: '\\$18.2K', change: '+8%' },
+      { label: 'Active Now', value: '342', change: '+5%' },
+      { label: 'Conversion', value: '3.6%', change: '-2%' },
+    ];
+    const title = flavor?.dashboardTitle ?? 'Dashboard';
+    const subtitle = p.description || flavor?.dashboardSubtitle || 'Overview of key metrics';
 
     return `import React from 'react';
 import {
@@ -942,23 +1154,18 @@ import {
 
 /**
  * ${name}
- * ${p.description || "Dashboard overview"}
+ * ${subtitle}
  * Generated by Mokkoi
  */
 const ${name} = () => {
-  const metrics = [
-    { label: 'Total Users', value: '2,451', change: '+12%' },
-    { label: 'Revenue', value: '\\$18.2K', change: '+8%' },
-    { label: 'Active Now', value: '342', change: '+5%' },
-    { label: 'Conversion', value: '3.6%', change: '-2%' },
-  ];
+  const metrics = ${JSON.stringify(metrics, null, 4).replace(/\n/g, '\n  ')};
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.screenTitle}>Dashboard</Text>
-        <Text style={styles.subtitle}>${p.description || "Overview of key metrics"}</Text>
+        <Text style={styles.screenTitle}>${title}</Text>
+        <Text style={styles.subtitle}>${subtitle}</Text>
 
         <View style={styles.grid}>
           {metrics.map((m, i) => (
@@ -1005,6 +1212,26 @@ export default ${name};
   private generateHomeScreen(p: GenerateParams): string {
     const name = this.toPascalCase(p.name);
     const t = p.tokens;
+    const flavor = this.getAppCategoryFlavor(p.appCategory);
+    const colors = [t.primary, t.accent, t.success, t.textSecondary, t.primary, t.error];
+    const quickActions = (flavor?.quickActions ?? [
+      { icon: '\\u2B50', label: 'Favorites' },
+      { icon: '\\uD83D\\uDCC1', label: 'Files' },
+      { icon: '\\uD83D\\uDCCA', label: 'Stats' },
+      { icon: '\\u2699\\uFE0F', label: 'Settings' },
+      { icon: '\\uD83D\\uDC64', label: 'Profile' },
+      { icon: '\\uD83D\\uDD14', label: 'Alerts' },
+    ]).map((a, i) => ({ id: String(i + 1), ...a, color: colors[i % colors.length] }));
+    const recentActivity = (flavor?.recentActivity ?? [
+      { title: 'Project updated', description: 'Dashboard design was modified', time: '2m ago', icon: '\\uD83D\\uDCC4' },
+      { title: 'New comment', description: 'Sarah left feedback on your post', time: '15m ago', icon: '\\uD83D\\uDCAC' },
+      { title: 'Task completed', description: 'Sprint review checklist finished', time: '1h ago', icon: '\\u2705' },
+      { title: 'Invitation', description: 'You were added to Team Alpha', time: '3h ago', icon: '\\uD83D\\uDC65' },
+      { title: 'Payment received', description: 'Invoice #1042 was paid', time: '5h ago', icon: '\\uD83D\\uDCB3' },
+    ]).map((a, i) => ({ id: String(i + 1), ...a }));
+    const greetingSuffix = flavor?.homeGreetingSuffix ?? '';
+    const quickActionsJson = JSON.stringify(quickActions, null, 2);
+    const recentActivityJson = JSON.stringify(recentActivity, null, 2);
 
     return `import React from 'react';
 import {
@@ -1038,22 +1265,9 @@ interface ActivityItem {
   icon: string;
 }
 
-const QUICK_ACTIONS: QuickAction[] = [
-  { id: '1', icon: '\\u2B50', label: 'Favorites', color: '${t.primary}' },
-  { id: '2', icon: '\\uD83D\\uDCC1', label: 'Files', color: '${t.accent}' },
-  { id: '3', icon: '\\uD83D\\uDCCA', label: 'Stats', color: '${t.success}' },
-  { id: '4', icon: '\\u2699\\uFE0F', label: 'Settings', color: '${t.textSecondary}' },
-  { id: '5', icon: '\\uD83D\\uDC64', label: 'Profile', color: '${t.primary}' },
-  { id: '6', icon: '\\uD83D\\uDD14', label: 'Alerts', color: '${t.error}' },
-];
+const QUICK_ACTIONS: QuickAction[] = ${quickActionsJson};
 
-const RECENT_ACTIVITY: ActivityItem[] = [
-  { id: '1', title: 'Project updated', description: 'Dashboard design was modified', time: '2m ago', icon: '\\uD83D\\uDCC4' },
-  { id: '2', title: 'New comment', description: 'Sarah left feedback on your post', time: '15m ago', icon: '\\uD83D\\uDCAC' },
-  { id: '3', title: 'Task completed', description: 'Sprint review checklist finished', time: '1h ago', icon: '\\u2705' },
-  { id: '4', title: 'Invitation', description: 'You were added to Team Alpha', time: '3h ago', icon: '\\uD83D\\uDC65' },
-  { id: '5', title: 'Payment received', description: 'Invoice #1042 was paid', time: '5h ago', icon: '\\uD83D\\uDCB3' },
-];
+const RECENT_ACTIVITY: ActivityItem[] = ${recentActivityJson};
 
 const ${name} = () => {
   const greeting = () => {
@@ -1086,7 +1300,7 @@ const ${name} = () => {
             <Text style={styles.greeting} accessibilityRole="header">
               {greeting()} \\uD83D\\uDC4B
             </Text>
-            <Text style={styles.userName}>John</Text>
+            <Text style={styles.userName}>John</Text>${greetingSuffix ? `\n            <Text style={styles.greetingSuffix}>${greetingSuffix}</Text>` : ''}
           </View>
           <TouchableOpacity
             style={styles.avatarButton}
@@ -1172,6 +1386,11 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     color: '${t.text}',
+    marginTop: 4,
+  },
+  greetingSuffix: {
+    fontSize: 14,
+    color: '${t.textSecondary}',
     marginTop: 4,
   },
   avatarButton: {
@@ -1289,6 +1508,18 @@ export default ${name};
   private generateListScreen(p: GenerateParams): string {
     const name = this.toPascalCase(p.name);
     const t = p.tokens;
+    const flavor = this.getAppCategoryFlavor(p.appCategory);
+    let sampleDataCode: string;
+    if (flavor) {
+      const items = flavor.listItems.map((item, i) => ({
+        id: String(i + 1),
+        title: item.title,
+        subtitle: item.subtitle,
+      }));
+      sampleDataCode = `const SAMPLE_DATA: ListItem[] = ${JSON.stringify(items, null, 2)};`;
+    } else {
+      sampleDataCode = "const SAMPLE_DATA: ListItem[] = Array.from({ length: 10 }, (_, i) => ({\n  id: String(i + 1),\n  title: `Item ${String.fromCharCode(36)}{i + 1}`,\n  subtitle: 'Tap to view details',\n}));";
+    }
 
     return `import React from 'react';
 import {
@@ -1312,11 +1543,7 @@ interface ListItem {
   subtitle: string;
 }
 
-const SAMPLE_DATA: ListItem[] = Array.from({ length: 10 }, (_, i) => ({
-  id: String(i + 1),
-  title: \`Item \${i + 1}\`,
-  subtitle: 'Tap to view details',
-}));
+${sampleDataCode}
 
 const ${name} = () => {
   const renderItem = ({ item }: { item: ListItem }) => (
