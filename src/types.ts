@@ -52,3 +52,12 @@ export interface Project {
   createdAt: string;
   updatedAt: string;
 }
+
+export type RuleSeverity = "error" | "warning";
+
+export interface RuleViolation {
+  rule: string;
+  severity: RuleSeverity;
+  message: string;
+  line?: number;
+}

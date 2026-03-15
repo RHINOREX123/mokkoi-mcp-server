@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 import { ProjectStore } from "./services/store.js";
 import { ScreenGenerator } from "./services/generator.js";
+import { RulesEngine } from "./services/rules.js";
 import {
   CreateScreenSchema,
   GetScreenSchema,
@@ -17,6 +18,7 @@ import {
 
 const store = new ProjectStore();
 const generator = new ScreenGenerator();
+const rules = new RulesEngine();
 
 const server = new McpServer({
   name: "mokkoi",
@@ -30,13 +32,17 @@ server.tool(
   "Create a new React Native screen with auto-generated production-ready code",
   CreateScreenSchema,
   async (args) => {
+    const tokens = store.getTokens();
+
     const code = generator.generate({
       name: args.name,
       category: args.category,
       description: args.description,
       components: args.components,
-      tokens: store.getTokens(),
+      tokens,
     });
+
+    const violations = rules.validate(code, tokens);
 
     const screen = store.createScreen({
       name: args.name,
@@ -62,6 +68,12 @@ server.tool(
                 createdAt: screen.createdAt,
               },
               code: screen.code,
+              violations:
+                violations.length > 0 ? violations : undefined,
+              violationSummary:
+                violations.length > 0
+                  ? `${violations.filter((v) => v.severity === "error").length} errors, ${violations.filter((v) => v.severity === "warning").length} warnings`
+                  : "All rules passed",
             },
             null,
             2
