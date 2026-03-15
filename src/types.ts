@@ -1,3 +1,11 @@
+export interface SpacingScale {
+  xs: number;
+  sm: number;
+  md: number;
+  lg: number;
+  xl: number;
+}
+
 export interface DesignTokens {
   background: string;
   surface: string;
@@ -8,6 +16,8 @@ export interface DesignTokens {
   border: string;
   error: string;
   success: string;
+  fontFamily: string;
+  spacing: SpacingScale;
 }
 
 export type ScreenCategory =

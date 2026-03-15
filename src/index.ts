@@ -6,7 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { ProjectStore } from "./services/store.js";
 import { ScreenGenerator } from "./services/generator.js";
 import { RulesEngine } from "./services/rules.js";
-import { ProjectScanner } from "./services/scanner.js";
+import { ProjectScanner, TokenMapper } from "./services/scanner.js";
 import {
   CreateScreenSchema,
   GetScreenSchema,
@@ -16,12 +16,14 @@ import {
   ExportScreenSchema,
   UpdateTokensSchema,
   ScanProjectSchema,
+  ApplyScannedTokensSchema,
 } from "./schemas/index.js";
 
 const store = new ProjectStore();
 const generator = new ScreenGenerator();
 const rules = new RulesEngine();
 const scanner = new ProjectScanner();
+const tokenMapper = new TokenMapper();
 
 const server = new McpServer({
   name: "mokkoi",
@@ -376,6 +378,42 @@ server.tool(
         isError: true,
       };
     }
+  }
+);
+
+// ── Tool 11: Apply Scanned Tokens ─────────────────────────────────────
+
+server.tool(
+  "mokkoi_apply_scanned_tokens",
+  "Map scanned project colors, fonts, and spacing to Mokkoi design tokens. Use after mokkoi_scan_project to make generated screens match the user's existing design system.",
+  ApplyScannedTokensSchema,
+  async (args) => {
+    const result = tokenMapper.mapToTokens(
+      args.colors,
+      args.fontFamilies,
+      args.spacingPatterns
+    );
+
+    const updatedTokens = store.updateTokens(result.tokens);
+
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: JSON.stringify(
+            {
+              success: true,
+              message:
+                "Design tokens updated to match your project. New screens will use these tokens.",
+              tokens: updatedTokens,
+              mappings: result.mappings,
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
   }
 );
 

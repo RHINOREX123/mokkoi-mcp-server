@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, extname } from "node:path";
-import type { ProjectScanResult } from "../types.js";
+import type { ProjectScanResult, DesignTokens, SpacingScale } from "../types.js";
+import { DEFAULT_TOKENS } from "../constants.js";
 
 const SCANNABLE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".expo", "__tests__", "coverage"]);
@@ -221,5 +222,271 @@ export class ProjectScanner {
         }
       }
     }
+  }
+}
+
+// ── Token Mapper ──────────────────────────────────────────────────────
+
+interface ColorInfo {
+  hex: string;
+  count: number;
+  luminance: number;
+  saturation: number;
+  hue: number;
+}
+
+export interface TokenMappingResult {
+  tokens: DesignTokens;
+  mappings: {
+    role: string;
+    value: string;
+    reason: string;
+  }[];
+}
+
+export class TokenMapper {
+  mapToTokens(
+    colors: { value: string; count: number }[],
+    fontFamilies: { value: string; count: number }[],
+    spacingPatterns: { value: number; count: number }[]
+  ): TokenMappingResult {
+    const mappings: TokenMappingResult["mappings"] = [];
+
+    // Normalize all colors to 6-digit hex
+    const normalized = colors
+      .map((c) => ({ hex: this.normalize(c.value), count: c.count }))
+      .filter((c) => c.hex !== null) as { hex: string; count: number }[];
+
+    // Analyze each color
+    const analyzed: ColorInfo[] = normalized.map((c) => ({
+      ...c,
+      ...this.analyzeColor(c.hex),
+    }));
+
+    // Map colors to token roles
+    const colorTokens = this.mapColors(analyzed, mappings);
+
+    // Map font family
+    const fontFamily =
+      fontFamilies.length > 0 ? fontFamilies[0].value : DEFAULT_TOKENS.fontFamily;
+    if (fontFamilies.length > 0) {
+      mappings.push({
+        role: "fontFamily",
+        value: fontFamily,
+        reason: `Most frequent font (used ${fontFamilies[0].count} times)`,
+      });
+    }
+
+    // Map spacing
+    const spacing = this.mapSpacing(spacingPatterns, mappings);
+
+    return {
+      tokens: { ...colorTokens, fontFamily, spacing },
+      mappings,
+    };
+  }
+
+  private mapColors(
+    colors: ColorInfo[],
+    mappings: TokenMappingResult["mappings"]
+  ): Omit<DesignTokens, "fontFamily" | "spacing"> {
+    const used = new Set<string>();
+    const pick = (
+      role: string,
+      scorer: (c: ColorInfo) => number,
+      fallback: string,
+      reason: string
+    ): string => {
+      const candidates = colors.filter((c) => !used.has(c.hex));
+      if (candidates.length === 0) return fallback;
+
+      candidates.sort((a, b) => scorer(b) - scorer(a));
+      const best = candidates[0];
+      used.add(best.hex);
+      mappings.push({ role, value: best.hex, reason: `${reason} (used ${best.count} times)` });
+      return best.hex;
+    };
+
+    // Background: darkest color, weighted by frequency
+    const background = pick(
+      "background",
+      (c) => (1 - c.luminance) * 3 + Math.log1p(c.count),
+      DEFAULT_TOKENS.background,
+      "Darkest color"
+    );
+
+    // Surface: second darkest, slightly lighter than background
+    const surface = pick(
+      "surface",
+      (c) => (1 - c.luminance) * 2 + (1 - c.saturation) + Math.log1p(c.count),
+      DEFAULT_TOKENS.surface,
+      "Second darkest color"
+    );
+
+    // Primary: most saturated with decent luminance, weighted by frequency
+    const primary = pick(
+      "primary",
+      (c) => c.saturation * 4 + (c.luminance > 0.05 ? 1 : 0) + Math.log1p(c.count),
+      DEFAULT_TOKENS.primary,
+      "Most saturated color"
+    );
+
+    // Accent: second most saturated, prefer different hue from primary
+    const primaryHue = this.analyzeColor(primary).hue;
+    const accent = pick(
+      "accent",
+      (c) => {
+        const hueDiff = Math.min(Math.abs(c.hue - primaryHue), 360 - Math.abs(c.hue - primaryHue));
+        return c.saturation * 3 + (hueDiff > 60 ? 2 : 0) + Math.log1p(c.count);
+      },
+      DEFAULT_TOKENS.accent,
+      "Second most saturated color"
+    );
+
+    // Text: lightest color
+    const text = pick(
+      "text",
+      (c) => c.luminance * 3 + Math.log1p(c.count),
+      DEFAULT_TOKENS.text,
+      "Lightest color"
+    );
+
+    // Text secondary: moderately light, low saturation
+    const textSecondary = pick(
+      "textSecondary",
+      (c) => c.luminance * 1.5 + (1 - c.saturation) * 2 + Math.log1p(c.count),
+      DEFAULT_TOKENS.textSecondary,
+      "Moderately light, desaturated"
+    );
+
+    // Border: mid-tone, low saturation
+    const border = pick(
+      "border",
+      (c) => {
+        const midBonus = 1 - Math.abs(c.luminance - 0.3) * 2;
+        return midBonus * 2 + (1 - c.saturation) * 2 + Math.log1p(c.count);
+      },
+      DEFAULT_TOKENS.border,
+      "Mid-tone, low saturation"
+    );
+
+    // Error: prefer red-ish hue (345-15°)
+    const error = pick(
+      "error",
+      (c) => {
+        const isRed = c.hue <= 15 || c.hue >= 345;
+        return (isRed ? 5 : 0) + c.saturation * 2 + Math.log1p(c.count);
+      },
+      DEFAULT_TOKENS.error,
+      "Red-hued color"
+    );
+
+    // Success: prefer green-ish hue (90-150°)
+    const success = pick(
+      "success",
+      (c) => {
+        const isGreen = c.hue >= 90 && c.hue <= 150;
+        return (isGreen ? 5 : 0) + c.saturation * 2 + Math.log1p(c.count);
+      },
+      DEFAULT_TOKENS.success,
+      "Green-hued color"
+    );
+
+    return { background, surface, primary, accent, text, textSecondary, border, error, success };
+  }
+
+  private mapSpacing(
+    patterns: { value: number; count: number }[],
+    mappings: TokenMappingResult["mappings"]
+  ): SpacingScale {
+    if (patterns.length === 0) {
+      return { ...DEFAULT_TOKENS.spacing };
+    }
+
+    // Sort by value to find the scale
+    const sorted = [...patterns]
+      .filter((p) => p.value > 0)
+      .sort((a, b) => a.value - b.value);
+
+    if (sorted.length === 0) {
+      return { ...DEFAULT_TOKENS.spacing };
+    }
+
+    // Pick 5 values spread across the range for xs/sm/md/lg/xl
+    const roles: (keyof SpacingScale)[] = ["xs", "sm", "md", "lg", "xl"];
+    const spacing: SpacingScale = { ...DEFAULT_TOKENS.spacing };
+
+    if (sorted.length >= 5) {
+      // Spread evenly: pick from quintile boundaries
+      for (let i = 0; i < 5; i++) {
+        const idx = Math.round((i / 4) * (sorted.length - 1));
+        spacing[roles[i]] = sorted[idx].value;
+      }
+    } else {
+      // Use what we have, sorted ascending
+      for (let i = 0; i < sorted.length && i < 5; i++) {
+        spacing[roles[i]] = sorted[i].value;
+      }
+      // Fill remaining from defaults or extrapolate
+      for (let i = sorted.length; i < 5; i++) {
+        spacing[roles[i]] = spacing[roles[i - 1]] * 2;
+      }
+    }
+
+    mappings.push({
+      role: "spacing",
+      value: `xs=${spacing.xs} sm=${spacing.sm} md=${spacing.md} lg=${spacing.lg} xl=${spacing.xl}`,
+      reason: `Derived from ${sorted.length} unique spacing values`,
+    });
+
+    return spacing;
+  }
+
+  private normalize(hex: string): string | null {
+    // Remove whitespace
+    hex = hex.trim();
+    if (!hex.startsWith("#")) return null;
+
+    const digits = hex.slice(1);
+    // 3-digit → 6-digit
+    if (digits.length === 3) {
+      return `#${digits[0]}${digits[0]}${digits[1]}${digits[1]}${digits[2]}${digits[2]}`.toUpperCase();
+    }
+    // 6-digit
+    if (digits.length === 6) {
+      return hex.toUpperCase();
+    }
+    // 8-digit (with alpha) → take first 6
+    if (digits.length === 8) {
+      return `#${digits.slice(0, 6)}`.toUpperCase();
+    }
+    return null;
+  }
+
+  private analyzeColor(hex: string): { luminance: number; saturation: number; hue: number } {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+
+    // Relative luminance (WCAG)
+    const toLinear = (c: number) =>
+      c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+
+    // HSV saturation and hue
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const saturation = max === 0 ? 0 : (max - min) / max;
+
+    let hue = 0;
+    if (max !== min) {
+      const d = max - min;
+      if (max === r) hue = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) hue = ((b - r) / d + 2) / 6;
+      else hue = ((r - g) / d + 4) / 6;
+      hue *= 360;
+    }
+
+    return { luminance, saturation, hue };
   }
 }

@@ -90,6 +90,38 @@ export const ScanProjectSchema = {
     .describe("Maximum directory depth to scan (default 5)"),
 };
 
+export const ApplyScannedTokensSchema = {
+  colors: z
+    .array(
+      z.object({
+        value: z.string().describe("Hex color value"),
+        count: z.number().describe("Frequency count"),
+      })
+    )
+    .min(1)
+    .describe("Scanned colors with frequency counts (from mokkoi_scan_project)"),
+  fontFamilies: z
+    .array(
+      z.object({
+        value: z.string().describe("Font family name"),
+        count: z.number().describe("Frequency count"),
+      })
+    )
+    .optional()
+    .default([])
+    .describe("Scanned font families with frequency counts"),
+  spacingPatterns: z
+    .array(
+      z.object({
+        value: z.number().describe("Spacing value in pixels"),
+        count: z.number().describe("Frequency count"),
+      })
+    )
+    .optional()
+    .default([])
+    .describe("Scanned spacing values with frequency counts"),
+};
+
 export const UpdateTokensSchema = {
   background: hexColor.optional().describe("Background color (hex)"),
   surface: hexColor.optional().describe("Surface/card color (hex)"),

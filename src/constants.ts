@@ -10,6 +10,8 @@ export const DEFAULT_TOKENS: DesignTokens = {
   border: "#334155",
   error: "#EF4444",
   success: "#22C55E",
+  fontFamily: "System",
+  spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
 };
 
 export const SCREEN_CATEGORIES: ScreenCategory[] = [

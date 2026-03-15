@@ -17,7 +17,7 @@ export class ProjectStore {
       name: DEFAULT_PROJECT_NAME,
       appCategory: "other",
       screens: new Map(),
-      tokens: { ...DEFAULT_TOKENS },
+      tokens: { ...DEFAULT_TOKENS, spacing: { ...DEFAULT_TOKENS.spacing } },
       createdAt: now,
       updatedAt: now,
     };
@@ -28,16 +28,25 @@ export class ProjectStore {
   }
 
   getTokens(): DesignTokens {
-    return { ...this.project.tokens };
+    return {
+      ...this.project.tokens,
+      spacing: { ...this.project.tokens.spacing },
+    };
   }
 
   updateTokens(updates: Partial<DesignTokens>): DesignTokens {
     const tokens = this.project.tokens;
-    for (const [key, value] of Object.entries(updates)) {
-      if (value !== undefined && key in tokens) {
-        tokens[key as keyof DesignTokens] = value;
-      }
-    }
+    if (updates.background !== undefined) tokens.background = updates.background;
+    if (updates.surface !== undefined) tokens.surface = updates.surface;
+    if (updates.primary !== undefined) tokens.primary = updates.primary;
+    if (updates.accent !== undefined) tokens.accent = updates.accent;
+    if (updates.text !== undefined) tokens.text = updates.text;
+    if (updates.textSecondary !== undefined) tokens.textSecondary = updates.textSecondary;
+    if (updates.border !== undefined) tokens.border = updates.border;
+    if (updates.error !== undefined) tokens.error = updates.error;
+    if (updates.success !== undefined) tokens.success = updates.success;
+    if (updates.fontFamily !== undefined) tokens.fontFamily = updates.fontFamily;
+    if (updates.spacing !== undefined) tokens.spacing = { ...updates.spacing };
     this.project.updatedAt = new Date().toISOString();
     return this.getTokens();
   }
@@ -53,7 +62,7 @@ export class ProjectStore {
     const screen: Screen = {
       id: randomUUID(),
       ...params,
-      tokens: { ...this.project.tokens },
+      tokens: { ...this.project.tokens, spacing: { ...this.project.tokens.spacing } },
       createdAt: now,
       updatedAt: now,
     };
