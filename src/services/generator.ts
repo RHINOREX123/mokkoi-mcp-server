@@ -42,6 +42,10 @@ export class ScreenGenerator {
           return this.generateWalletScreen(params);
         if (/activity|rings|fitness|streak|progress.?ring/.test(hint) || app === "health")
           return this.generateActivityRingsScreen(params);
+        if (/portfolio|holdings|invest/.test(hint))
+          return this.generateInvestmentPortfolioScreen(params);
+        if (/analytic|stats|metric|insight/.test(hint))
+          return this.generateAnalyticsScreen(params);
         return this.generateDashboardScreen(params);
       case "list":
         if (/notif/.test(hint))
@@ -50,6 +54,18 @@ export class ScreenGenerator {
           return this.generateTransactionHistoryScreen(params);
         if (/product|shop|catalog/.test(hint) || app === "ecommerce")
           return this.generateProductListingScreen(params);
+        if (/order.?hist|my.?order|past.?order/.test(hint))
+          return this.generateOrderHistoryScreen(params);
+        if (/wishlist|saved.?item|favorite.?product/.test(hint))
+          return this.generateWishlistScreen(params);
+        if (/review|rating/.test(hint))
+          return this.generateReviewsScreen(params);
+        if (/bill|upcoming.?pay/.test(hint))
+          return this.generateBillPaymentsScreen(params);
+        if (/message|conversation|inbox/.test(hint))
+          return this.generateMessagesListScreen(params);
+        if (/medication|medicine|pill|prescription/.test(hint))
+          return this.generateMedicationTrackerScreen(params);
         if (app === "health")
           return this.generateWorkoutTrackerScreen(params);
         if (app === "social")
@@ -58,8 +74,18 @@ export class ScreenGenerator {
       case "detail":
         if (/product|shop|ecommerce/.test(hint) || app === "ecommerce")
           return this.generateProductDetailScreen(params);
+        if (/workout.?detail|exercise.?detail|training.?detail/.test(hint))
+          return this.generateWorkoutDetailScreen(params);
         return this.generateDetailScreen(params);
       case "form":
+        if (/send.?money|transfer|pay.?someone/.test(hint))
+          return this.generateSendMoneyScreen(params);
+        if (/create.?post|new.?post|compose/.test(hint))
+          return this.generateCreatePostScreen(params);
+        if (/nutrition|meal|food.?log|diet/.test(hint))
+          return this.generateNutritionLogScreen(params);
+        if (/mood|feeling|emotion|journal/.test(hint))
+          return this.generateMoodTrackerScreen(params);
         return this.generateFormScreen(params);
       case "onboarding":
         return this.generateOnboardingScreen(params);
@@ -69,8 +95,48 @@ export class ScreenGenerator {
           return this.generateSearchScreen(params);
         if (/empty|no.?data|blank|placeholder/.test(hint))
           return this.generateEmptyStateScreen(params);
+        if (/workout.?detail|exercise.?list/.test(hint))
+          return this.generateWorkoutDetailScreen(params);
         if (/workout|exercise|training/.test(hint))
           return this.generateWorkoutTrackerScreen(params);
+        if (/nutrition|meal|food.?log|diet/.test(hint))
+          return this.generateNutritionLogScreen(params);
+        if (/progress.?stat|body.?measure|weight.?chart/.test(hint))
+          return this.generateProgressStatsScreen(params);
+        if (/portfolio|holdings|invest/.test(hint))
+          return this.generateInvestmentPortfolioScreen(params);
+        if (/send.?money|transfer|pay.?someone/.test(hint))
+          return this.generateSendMoneyScreen(params);
+        if (/bill|upcoming.?pay/.test(hint))
+          return this.generateBillPaymentsScreen(params);
+        if (/stor(y|ies)|reel/.test(hint))
+          return this.generateStoriesViewerScreen(params);
+        if (/create.?post|new.?post|compose/.test(hint))
+          return this.generateCreatePostScreen(params);
+        if (/message.?list|conversation.?list|inbox/.test(hint))
+          return this.generateMessagesListScreen(params);
+        if (/order.?hist|my.?order|past.?order/.test(hint))
+          return this.generateOrderHistoryScreen(params);
+        if (/wishlist|saved.?item|favorite.?product/.test(hint))
+          return this.generateWishlistScreen(params);
+        if (/review|rating/.test(hint))
+          return this.generateReviewsScreen(params);
+        if (/medication|medicine|pill|prescription/.test(hint))
+          return this.generateMedicationTrackerScreen(params);
+        if (/mood|feeling|emotion|journal/.test(hint))
+          return this.generateMoodTrackerScreen(params);
+        if (/sleep|bedtime|rest.?track/.test(hint))
+          return this.generateSleepTrackerScreen(params);
+        if (/qr|scan|barcode/.test(hint))
+          return this.generateQrScannerScreen(params);
+        if (/map|location|nearby|places/.test(hint))
+          return this.generateMapLocationScreen(params);
+        if (/gallery|photo.?grid|album|media.?grid/.test(hint))
+          return this.generateMediaGalleryScreen(params);
+        if (/calendar|schedule|event|agenda/.test(hint))
+          return this.generateCalendarScreen(params);
+        if (/analytic|stats|metric|insight/.test(hint))
+          return this.generateAnalyticsScreen(params);
         if (/feed|timeline/.test(hint))
           return this.generateUserFeedScreen(params);
         if (/cart|checkout|basket/.test(hint))
@@ -5775,6 +5841,2901 @@ const styles = StyleSheet.create({
   },
   goalBarFill: { height: 8, borderRadius: 4 },
   goalValue: { fontSize: 13, color: '${t.textSecondary}', fontWeight: '500', width: 64, textAlign: 'right' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Workout Detail Screen (Fitness) ──────────────────────────────────
+
+  private generateWorkoutDetailScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Workout detail with exercise list, sets/reps, and rest timer"}
+ * Generated by Mokkoi
+ */
+interface Exercise {
+  id: string;
+  name: string;
+  sets: { reps: number; weight: number; completed: boolean }[];
+  restSeconds: number;
+}
+
+const EXERCISES: Exercise[] = [
+  { id: '1', name: 'Barbell Squat', sets: [{ reps: 8, weight: 135, completed: true }, { reps: 8, weight: 155, completed: true }, { reps: 6, weight: 175, completed: false }, { reps: 6, weight: 175, completed: false }], restSeconds: 90 },
+  { id: '2', name: 'Romanian Deadlift', sets: [{ reps: 10, weight: 115, completed: true }, { reps: 10, weight: 135, completed: false }, { reps: 10, weight: 135, completed: false }], restSeconds: 75 },
+  { id: '3', name: 'Leg Press', sets: [{ reps: 12, weight: 200, completed: false }, { reps: 12, weight: 220, completed: false }, { reps: 10, weight: 240, completed: false }], restSeconds: 60 },
+  { id: '4', name: 'Walking Lunges', sets: [{ reps: 12, weight: 40, completed: false }, { reps: 12, weight: 40, completed: false }, { reps: 12, weight: 40, completed: false }], restSeconds: 60 },
+  { id: '5', name: 'Calf Raises', sets: [{ reps: 15, weight: 80, completed: false }, { reps: 15, weight: 80, completed: false }, { reps: 15, weight: 80, completed: false }], restSeconds: 45 },
+];
+
+const ${name} = () => {
+  const [restTimer, setRestTimer] = useState<number | null>(null);
+  const completedSets = EXERCISES.reduce((sum, ex) => sum + ex.sets.filter(s => s.completed).length, 0);
+  const totalSets = EXERCISES.reduce((sum, ex) => sum + ex.sets.length, 0);
+  const progress = totalSets > 0 ? completedSets / totalSets : 0;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} accessibilityRole="button" accessibilityLabel="Go back">
+            <Text style={styles.backIcon}>\\u2190</Text>
+          </TouchableOpacity>
+          <View style={styles.headerText}>
+            <Text style={styles.screenTitle} accessibilityRole="header">Leg Day</Text>
+            <Text style={styles.subtitle}>5 exercises \\u00b7 ~45 min</Text>
+          </View>
+        </View>
+
+        <View style={styles.progressCard}>
+          <View style={styles.progressRow}>
+            <Text style={styles.progressLabel}>Progress</Text>
+            <Text style={styles.progressValue}>{completedSets}/{totalSets} sets</Text>
+          </View>
+          <View style={styles.progressBarBg}>
+            <View style={[styles.progressBarFill, { width: \\\`\\\${Math.round(progress * 100)}%\\\` }]} />
+          </View>
+        </View>
+
+        {restTimer !== null && (
+          <View style={styles.restCard}>
+            <Text style={styles.restLabel}>Rest Timer</Text>
+            <Text style={styles.restTime}>{restTimer}s</Text>
+            <TouchableOpacity style={styles.skipButton} onPress={() => setRestTimer(null)} accessibilityRole="button">
+              <Text style={styles.skipButtonText}>Skip Rest</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {EXERCISES.map((exercise) => (
+          <View key={exercise.id} style={styles.exerciseCard}>
+            <View style={styles.exerciseHeader}>
+              <Text style={styles.exerciseName}>{exercise.name}</Text>
+              <Text style={styles.restInfo}>Rest: {exercise.restSeconds}s</Text>
+            </View>
+            <View style={styles.setsHeader}>
+              <Text style={[styles.setCol, styles.setHeaderText]}>Set</Text>
+              <Text style={[styles.setCol, styles.setHeaderText]}>Reps</Text>
+              <Text style={[styles.setCol, styles.setHeaderText]}>Weight</Text>
+              <Text style={[styles.checkCol, styles.setHeaderText]}>\\u2713</Text>
+            </View>
+            {exercise.sets.map((set, i) => (
+              <TouchableOpacity
+                key={i}
+                style={[styles.setRow, set.completed && styles.setCompleted]}
+                accessibilityRole="button"
+                accessibilityLabel={\\\`Set \\\${i + 1}: \\\${set.reps} reps at \\\${set.weight} lbs, \\\${set.completed ? 'completed' : 'not completed'}\\\`}
+              >
+                <Text style={[styles.setCol, styles.setText]}>{i + 1}</Text>
+                <Text style={[styles.setCol, styles.setText]}>{set.reps}</Text>
+                <Text style={[styles.setCol, styles.setText]}>{set.weight} lbs</Text>
+                <View style={[styles.checkCol, styles.checkBox, set.completed && styles.checkBoxDone]}>
+                  {set.completed && <Text style={styles.checkMark}>\\u2713</Text>}
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ))}
+
+        <TouchableOpacity style={styles.finishButton} accessibilityRole="button" accessibilityLabel="Finish workout">
+          <Text style={styles.finishButtonText}>Finish Workout</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  header: { flexDirection: 'row', alignItems: 'center', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 20 },
+  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '${t.surface}', alignItems: 'center', justifyContent: 'center' },
+  backIcon: { fontSize: 20, color: '${t.text}' },
+  headerText: { marginLeft: 12 },
+  screenTitle: { fontSize: 24, fontWeight: '700', color: '${t.text}' },
+  subtitle: { fontSize: 14, color: '${t.textSecondary}', marginTop: 2 },
+  progressCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 16, marginBottom: 16 },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
+  progressLabel: { fontSize: 14, fontWeight: '600', color: '${t.text}' },
+  progressValue: { fontSize: 14, color: '${t.textSecondary}' },
+  progressBarBg: { height: 8, borderRadius: 4, backgroundColor: '${t.border}' },
+  progressBarFill: { height: 8, borderRadius: 4, backgroundColor: '${t.success}' },
+  restCard: { backgroundColor: '${t.primary}', borderRadius: 16, padding: 20, alignItems: 'center', marginBottom: 16 },
+  restLabel: { fontSize: 14, color: '#FFFFFF', opacity: 0.8 },
+  restTime: { fontSize: 48, fontWeight: '700', color: '#FFFFFF', marginVertical: 8 },
+  skipButton: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 20 },
+  skipButtonText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
+  exerciseCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 16, marginBottom: 12 },
+  exerciseHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  exerciseName: { fontSize: 16, fontWeight: '700', color: '${t.text}' },
+  restInfo: { fontSize: 12, color: '${t.textSecondary}' },
+  setsHeader: { flexDirection: 'row', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '${t.border}' },
+  setHeaderText: { fontSize: 12, fontWeight: '600', color: '${t.textSecondary}' },
+  setRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
+  setCompleted: { opacity: 0.5 },
+  setCol: { flex: 1, textAlign: 'center' },
+  setText: { fontSize: 14, color: '${t.text}' },
+  checkCol: { width: 36, alignItems: 'center' },
+  checkBox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: '${t.border}', alignItems: 'center', justifyContent: 'center' },
+  checkBoxDone: { backgroundColor: '${t.success}', borderColor: '${t.success}' },
+  checkMark: { fontSize: 14, color: '#FFFFFF', fontWeight: '700' },
+  finishButton: { backgroundColor: '${t.success}', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8 },
+  finishButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Nutrition / Meal Log Screen (Fitness) ──────────────────────────
+
+  private generateNutritionLogScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Nutrition and meal log with calorie summary and macro tracking"}
+ * Generated by Mokkoi
+ */
+interface Meal {
+  id: string;
+  type: string;
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  time: string;
+}
+
+const MEALS: Meal[] = [
+  { id: '1', type: 'Breakfast', name: 'Oatmeal with Berries', calories: 350, protein: 12, carbs: 55, fat: 8, time: '7:30 AM' },
+  { id: '2', type: 'Snack', name: 'Protein Shake', calories: 180, protein: 30, carbs: 8, fat: 3, time: '10:00 AM' },
+  { id: '3', type: 'Lunch', name: 'Grilled Chicken Salad', calories: 480, protein: 42, carbs: 22, fat: 18, time: '12:30 PM' },
+  { id: '4', type: 'Snack', name: 'Greek Yogurt & Nuts', calories: 220, protein: 15, carbs: 12, fat: 14, time: '3:00 PM' },
+  { id: '5', type: 'Dinner', name: 'Salmon with Rice & Veggies', calories: 620, protein: 38, carbs: 52, fat: 22, time: '7:00 PM' },
+];
+
+const ${name} = () => {
+  const totalCalories = MEALS.reduce((sum, m) => sum + m.calories, 0);
+  const totalProtein = MEALS.reduce((sum, m) => sum + m.protein, 0);
+  const totalCarbs = MEALS.reduce((sum, m) => sum + m.carbs, 0);
+  const totalFat = MEALS.reduce((sum, m) => sum + m.fat, 0);
+  const calorieGoal = 2200;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Nutrition</Text>
+        <Text style={styles.subtitle}>Today's meal log</Text>
+
+        <View style={styles.summaryCard}>
+          <View style={styles.calorieRow}>
+            <View>
+              <Text style={styles.calorieValue}>{totalCalories}</Text>
+              <Text style={styles.calorieLabel}>of {calorieGoal} cal</Text>
+            </View>
+            <View style={styles.macroChartPlaceholder} accessibilityLabel={\\\`Macros: \\\${totalProtein}g protein, \\\${totalCarbs}g carbs, \\\${totalFat}g fat\\\`}>
+              <View style={[styles.macroRing, { borderColor: '${t.primary}' }]}>
+                <Text style={styles.macroPercent}>{Math.round((totalCalories / calorieGoal) * 100)}%</Text>
+              </View>
+            </View>
+          </View>
+          <View style={styles.macroRow}>
+            <View style={styles.macroItem}>
+              <View style={[styles.macroDot, { backgroundColor: '${t.primary}' }]} />
+              <Text style={styles.macroName}>Protein</Text>
+              <Text style={styles.macroValue}>{totalProtein}g</Text>
+            </View>
+            <View style={styles.macroItem}>
+              <View style={[styles.macroDot, { backgroundColor: '${t.accent}' }]} />
+              <Text style={styles.macroName}>Carbs</Text>
+              <Text style={styles.macroValue}>{totalCarbs}g</Text>
+            </View>
+            <View style={styles.macroItem}>
+              <View style={[styles.macroDot, { backgroundColor: '${t.error}' }]} />
+              <Text style={styles.macroName}>Fat</Text>
+              <Text style={styles.macroValue}>{totalFat}g</Text>
+            </View>
+          </View>
+        </View>
+
+        {MEALS.map((meal) => (
+          <TouchableOpacity key={meal.id} style={styles.mealCard} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`\\\${meal.type}: \\\${meal.name}, \\\${meal.calories} calories\\\`}>
+            <View style={styles.mealHeader}>
+              <Text style={styles.mealType}>{meal.type}</Text>
+              <Text style={styles.mealTime}>{meal.time}</Text>
+            </View>
+            <Text style={styles.mealName}>{meal.name}</Text>
+            <View style={styles.mealMacros}>
+              <Text style={styles.mealCalories}>{meal.calories} cal</Text>
+              <Text style={styles.mealMacro}>P: {meal.protein}g</Text>
+              <Text style={styles.mealMacro}>C: {meal.carbs}g</Text>
+              <Text style={styles.mealMacro}>F: {meal.fat}g</Text>
+            </View>
+          </TouchableOpacity>
+        ))}
+
+        <TouchableOpacity style={styles.addButton} accessibilityRole="button" accessibilityLabel="Log a meal">
+          <Text style={styles.addButtonText}>+ Log Meal</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 20 },
+  summaryCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 20 },
+  calorieRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  calorieValue: { fontSize: 36, fontWeight: '700', color: '${t.text}' },
+  calorieLabel: { fontSize: 14, color: '${t.textSecondary}', marginTop: 2 },
+  macroChartPlaceholder: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center' },
+  macroRing: { width: 80, height: 80, borderRadius: 40, borderWidth: 6, alignItems: 'center', justifyContent: 'center' },
+  macroPercent: { fontSize: 18, fontWeight: '700', color: '${t.text}' },
+  macroRow: { flexDirection: 'row', justifyContent: 'space-around' },
+  macroItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  macroDot: { width: 8, height: 8, borderRadius: 4 },
+  macroName: { fontSize: 13, color: '${t.textSecondary}' },
+  macroValue: { fontSize: 13, fontWeight: '600', color: '${t.text}' },
+  mealCard: { backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, marginBottom: 8 },
+  mealHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
+  mealType: { fontSize: 12, fontWeight: '600', color: '${t.accent}', textTransform: 'uppercase' },
+  mealTime: { fontSize: 12, color: '${t.textSecondary}' },
+  mealName: { fontSize: 16, fontWeight: '600', color: '${t.text}', marginBottom: 8 },
+  mealMacros: { flexDirection: 'row', gap: 12 },
+  mealCalories: { fontSize: 13, fontWeight: '600', color: '${t.primary}' },
+  mealMacro: { fontSize: 13, color: '${t.textSecondary}' },
+  addButton: { backgroundColor: '${t.primary}', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8 },
+  addButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Progress Stats Screen (Fitness) ────────────────────────────────
+
+  private generateProgressStatsScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Progress stats with weight tracking, body measurements, and photos"}
+ * Generated by Mokkoi
+ */
+interface Measurement {
+  label: string;
+  current: string;
+  previous: string;
+  change: string;
+  positive: boolean;
+}
+
+const MEASUREMENTS: Measurement[] = [
+  { label: 'Weight', current: '172 lbs', previous: '178 lbs', change: '-6 lbs', positive: true },
+  { label: 'Body Fat', current: '18.2%', previous: '20.1%', change: '-1.9%', positive: true },
+  { label: 'Chest', current: '40 in', previous: '39 in', change: '+1 in', positive: true },
+  { label: 'Waist', current: '32 in', previous: '34 in', change: '-2 in', positive: true },
+  { label: 'Arms', current: '14.5 in', previous: '14 in', change: '+0.5 in', positive: true },
+  { label: 'Thighs', current: '23 in', previous: '22 in', change: '+1 in', positive: true },
+];
+
+const WEIGHT_HISTORY = [
+  { week: 'W1', value: 178 },
+  { week: 'W2', value: 177 },
+  { week: 'W3', value: 176 },
+  { week: 'W4', value: 175 },
+  { week: 'W5', value: 174 },
+  { week: 'W6', value: 173 },
+  { week: 'W7', value: 172 },
+  { week: 'W8', value: 172 },
+];
+
+const ${name} = () => {
+  const [activeTab, setActiveTab] = useState<'stats' | 'photos'>('stats');
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Progress</Text>
+        <Text style={styles.subtitle}>Track your transformation</Text>
+
+        <View style={styles.tabBar}>
+          <TouchableOpacity style={[styles.tab, activeTab === 'stats' && styles.tabActive]} onPress={() => setActiveTab('stats')} accessibilityRole="tab" accessibilityState={{ selected: activeTab === 'stats' }}>
+            <Text style={[styles.tabText, activeTab === 'stats' && styles.tabTextActive]}>Stats</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.tab, activeTab === 'photos' && styles.tabActive]} onPress={() => setActiveTab('photos')} accessibilityRole="tab" accessibilityState={{ selected: activeTab === 'photos' }}>
+            <Text style={[styles.tabText, activeTab === 'photos' && styles.tabTextActive]}>Photos</Text>
+          </TouchableOpacity>
+        </View>
+
+        {activeTab === 'stats' ? (
+          <>
+            <View style={styles.chartCard}>
+              <Text style={styles.chartTitle}>Weight Trend</Text>
+              <View style={styles.chartArea} accessibilityLabel="Weight chart showing 8-week downward trend from 178 to 172 lbs">
+                <View style={styles.chartBars}>
+                  {WEIGHT_HISTORY.map((point, i) => (
+                    <View key={i} style={styles.chartBarCol}>
+                      <View style={[styles.chartBar, { height: Math.max(8, ((point.value - 168) / 12) * 80) }]} />
+                      <Text style={styles.chartLabel}>{point.week}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </View>
+
+            <Text style={styles.sectionTitle}>Body Measurements</Text>
+            {MEASUREMENTS.map((m, i) => (
+              <View key={i} style={styles.measureRow}>
+                <Text style={styles.measureLabel}>{m.label}</Text>
+                <Text style={styles.measureCurrent}>{m.current}</Text>
+                <Text style={[styles.measureChange, m.positive ? styles.positive : styles.negative]}>{m.change}</Text>
+              </View>
+            ))}
+          </>
+        ) : (
+          <View style={styles.photosSection}>
+            <View style={styles.photoComparison}>
+              <View style={styles.photoPlaceholder}>
+                <Text style={styles.photoLabel}>Before</Text>
+                <Text style={styles.photoDate}>Jan 1, 2026</Text>
+              </View>
+              <View style={styles.photoPlaceholder}>
+                <Text style={styles.photoLabel}>After</Text>
+                <Text style={styles.photoDate}>Mar 15, 2026</Text>
+              </View>
+            </View>
+            <TouchableOpacity style={styles.addPhotoButton} accessibilityRole="button" accessibilityLabel="Add progress photo">
+              <Text style={styles.addPhotoText}>+ Add Photo</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 20 },
+  tabBar: { flexDirection: 'row', backgroundColor: '${t.surface}', borderRadius: 12, padding: 4, marginBottom: 20 },
+  tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
+  tabActive: { backgroundColor: '${t.primary}' },
+  tabText: { fontSize: 14, fontWeight: '600', color: '${t.textSecondary}' },
+  tabTextActive: { color: '#FFFFFF' },
+  chartCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 20 },
+  chartTitle: { fontSize: 16, fontWeight: '600', color: '${t.text}', marginBottom: 16 },
+  chartArea: { height: 120 },
+  chartBars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 100 },
+  chartBarCol: { alignItems: 'center', flex: 1 },
+  chartBar: { width: 20, backgroundColor: '${t.primary}', borderRadius: 4, marginBottom: 8 },
+  chartLabel: { fontSize: 10, color: '${t.textSecondary}' },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}', marginBottom: 12 },
+  measureRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, marginBottom: 8 },
+  measureLabel: { flex: 1, fontSize: 14, color: '${t.text}' },
+  measureCurrent: { fontSize: 14, fontWeight: '600', color: '${t.text}', marginRight: 12 },
+  measureChange: { fontSize: 13, fontWeight: '600', minWidth: 60, textAlign: 'right' },
+  positive: { color: '${t.success}' },
+  negative: { color: '${t.error}' },
+  photosSection: { marginTop: 4 },
+  photoComparison: { flexDirection: 'row', gap: 12, marginBottom: 16 },
+  photoPlaceholder: { flex: 1, aspectRatio: 0.75, backgroundColor: '${t.surface}', borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '${t.border}', borderStyle: 'dashed' },
+  photoLabel: { fontSize: 16, fontWeight: '600', color: '${t.text}' },
+  photoDate: { fontSize: 12, color: '${t.textSecondary}', marginTop: 4 },
+  addPhotoButton: { backgroundColor: '${t.surface}', borderWidth: 1, borderColor: '${t.primary}', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  addPhotoText: { fontSize: 16, fontWeight: '600', color: '${t.primary}' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Investment Portfolio Screen (Fintech) ───────────────────────────
+
+  private generateInvestmentPortfolioScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Investment portfolio with holdings list and gain/loss tracking"}
+ * Generated by Mokkoi
+ */
+interface Holding {
+  id: string;
+  symbol: string;
+  name: string;
+  shares: number;
+  price: number;
+  change: number;
+  changePercent: number;
+  value: number;
+}
+
+const HOLDINGS: Holding[] = [
+  { id: '1', symbol: 'AAPL', name: 'Apple Inc.', shares: 25, price: 189.42, change: 3.21, changePercent: 1.72, value: 4735.50 },
+  { id: '2', symbol: 'GOOGL', name: 'Alphabet Inc.', shares: 10, price: 141.80, change: -1.45, changePercent: -1.01, value: 1418.00 },
+  { id: '3', symbol: 'MSFT', name: 'Microsoft Corp.', shares: 15, price: 378.91, change: 5.60, changePercent: 1.50, value: 5683.65 },
+  { id: '4', symbol: 'AMZN', name: 'Amazon.com Inc.', shares: 20, price: 178.25, change: 2.10, changePercent: 1.19, value: 3565.00 },
+  { id: '5', symbol: 'TSLA', name: 'Tesla Inc.', shares: 12, price: 248.50, change: -4.30, changePercent: -1.70, value: 2982.00 },
+  { id: '6', symbol: 'VOO', name: 'Vanguard S&P 500', shares: 8, price: 452.18, change: 2.85, changePercent: 0.63, value: 3617.44 },
+];
+
+const ${name} = () => {
+  const totalValue = HOLDINGS.reduce((sum, h) => sum + h.value, 0);
+  const totalChange = HOLDINGS.reduce((sum, h) => sum + (h.change * h.shares), 0);
+  const totalChangePercent = (totalChange / (totalValue - totalChange)) * 100;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Portfolio</Text>
+
+        <View style={styles.totalCard}>
+          <Text style={styles.totalLabel}>Total Value</Text>
+          <Text style={styles.totalValue} accessibilityLabel={\\\`Total portfolio value: \\\${totalValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}\\\`}>
+            \\\${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          </Text>
+          <View style={styles.changeRow}>
+            <Text style={[styles.changeText, totalChange >= 0 ? styles.positive : styles.negative]}>
+              {totalChange >= 0 ? '+' : ''}\\\${totalChange.toFixed(2)} ({totalChangePercent.toFixed(2)}%)
+            </Text>
+            <Text style={styles.changeLabel}>Today</Text>
+          </View>
+        </View>
+
+        <View style={styles.chartPlaceholder} accessibilityLabel="Portfolio performance chart">
+          <View style={styles.chartLine} />
+          <Text style={styles.chartPlaceholderText}>Portfolio Chart</Text>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Holdings</Text>
+          <Text style={styles.holdingCount}>{HOLDINGS.length} assets</Text>
+        </View>
+
+        {HOLDINGS.map((holding) => (
+          <TouchableOpacity key={holding.id} style={styles.holdingRow} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`\\\${holding.name}, \\\${holding.shares} shares at \\\${holding.price} dollars, \\\${holding.changePercent > 0 ? 'up' : 'down'} \\\${Math.abs(holding.changePercent)}%\\\`}>
+            <View style={styles.holdingSymbolBadge}>
+              <Text style={styles.holdingSymbol}>{holding.symbol}</Text>
+            </View>
+            <View style={styles.holdingInfo}>
+              <Text style={styles.holdingName} numberOfLines={1}>{holding.name}</Text>
+              <Text style={styles.holdingShares}>{holding.shares} shares</Text>
+            </View>
+            <View style={styles.holdingValues}>
+              <Text style={styles.holdingValue}>\\\${holding.value.toLocaleString('en-US', { minimumFractionDigits: 2 })}</Text>
+              <Text style={[styles.holdingChange, holding.changePercent >= 0 ? styles.positive : styles.negative]}>
+                {holding.changePercent >= 0 ? '+' : ''}{holding.changePercent.toFixed(2)}%
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 20 },
+  totalCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 24, marginBottom: 16 },
+  totalLabel: { fontSize: 14, color: '${t.textSecondary}' },
+  totalValue: { fontSize: 36, fontWeight: '700', color: '${t.text}', marginTop: 4 },
+  changeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  changeText: { fontSize: 15, fontWeight: '600' },
+  changeLabel: { fontSize: 13, color: '${t.textSecondary}' },
+  positive: { color: '${t.success}' },
+  negative: { color: '${t.error}' },
+  chartPlaceholder: { backgroundColor: '${t.surface}', borderRadius: 16, height: 160, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  chartLine: { position: 'absolute', width: '80%', height: 2, backgroundColor: '${t.primary}', opacity: 0.3 },
+  chartPlaceholderText: { fontSize: 14, color: '${t.textSecondary}' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}' },
+  holdingCount: { fontSize: 13, color: '${t.textSecondary}' },
+  holdingRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, marginBottom: 8 },
+  holdingSymbolBadge: { width: 48, height: 48, borderRadius: 12, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center' },
+  holdingSymbol: { fontSize: 13, fontWeight: '700', color: '${t.primary}' },
+  holdingInfo: { flex: 1, marginLeft: 12 },
+  holdingName: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  holdingShares: { fontSize: 13, color: '${t.textSecondary}', marginTop: 2 },
+  holdingValues: { alignItems: 'flex-end' },
+  holdingValue: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  holdingChange: { fontSize: 13, fontWeight: '500', marginTop: 2 },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Send Money Screen (Fintech) ────────────────────────────────────
+
+  private generateSendMoneyScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Send money with recipient selection, amount entry, and recent contacts"}
+ * Generated by Mokkoi
+ */
+interface Recipient {
+  id: string;
+  name: string;
+  initials: string;
+  color: string;
+}
+
+const RECENT_RECIPIENTS: Recipient[] = [
+  { id: '1', name: 'Sarah', initials: 'SA', color: '${t.primary}' },
+  { id: '2', name: 'Mike', initials: 'MI', color: '${t.accent}' },
+  { id: '3', name: 'Emma', initials: 'EM', color: '${t.success}' },
+  { id: '4', name: 'Alex', initials: 'AL', color: '#8B5CF6' },
+  { id: '5', name: 'Lisa', initials: 'LI', color: '${t.error}' },
+];
+
+const ${name} = () => {
+  const [amount, setAmount] = useState('');
+  const [selectedRecipient, setSelectedRecipient] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+
+  const keypadNumbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '\\u232B'];
+
+  const handleKeyPress = (key: string) => {
+    if (key === '\\u232B') {
+      setAmount(prev => prev.slice(0, -1));
+    } else if (key === '.' && amount.includes('.')) {
+      return;
+    } else {
+      setAmount(prev => prev + key);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} accessibilityRole="button" accessibilityLabel="Go back">
+            <Text style={styles.backIcon}>\\u2190</Text>
+          </TouchableOpacity>
+          <Text style={styles.screenTitle} accessibilityRole="header">Send Money</Text>
+          <View style={styles.placeholder} />
+        </View>
+
+        <View style={styles.amountSection}>
+          <Text style={styles.currencySign}>$</Text>
+          <Text style={styles.amountText} accessibilityLabel={\\\`Amount: \\\${amount || '0'} dollars\\\`}>
+            {amount || '0'}
+          </Text>
+        </View>
+
+        <View style={styles.recipientSection}>
+          <Text style={styles.sectionLabel}>Recent</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recipientList}>
+            {RECENT_RECIPIENTS.map((r) => (
+              <TouchableOpacity
+                key={r.id}
+                style={[styles.recipientItem, selectedRecipient === r.id && styles.recipientSelected]}
+                onPress={() => setSelectedRecipient(r.id)}
+                accessibilityRole="button"
+                accessibilityLabel={r.name}
+                accessibilityState={{ selected: selectedRecipient === r.id }}
+              >
+                <View style={[styles.recipientAvatar, { backgroundColor: r.color }]}>
+                  <Text style={styles.recipientInitials}>{r.initials}</Text>
+                </View>
+                <Text style={styles.recipientName}>{r.name}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        <TextInput
+          style={styles.noteInput}
+          placeholder="Add a note..."
+          placeholderTextColor="${t.textSecondary}"
+          value={note}
+          onChangeText={setNote}
+        />
+
+        <View style={styles.keypad}>
+          {keypadNumbers.map((key) => (
+            <TouchableOpacity key={key} style={styles.keypadButton} onPress={() => handleKeyPress(key)} accessibilityRole="button" accessibilityLabel={key === '\\u232B' ? 'Delete' : key}>
+              <Text style={styles.keypadText}>{key}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <TouchableOpacity
+          style={[styles.sendButton, (!amount || !selectedRecipient) && styles.sendButtonDisabled]}
+          disabled={!amount || !selectedRecipient}
+          accessibilityRole="button"
+          accessibilityLabel="Send money"
+        >
+          <Text style={styles.sendButtonText}>Send</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 24 },
+  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '${t.surface}', alignItems: 'center', justifyContent: 'center' },
+  backIcon: { fontSize: 20, color: '${t.text}' },
+  screenTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}' },
+  placeholder: { width: 44 },
+  amountSection: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', marginBottom: 32 },
+  currencySign: { fontSize: 28, fontWeight: '600', color: '${t.textSecondary}', marginTop: 8 },
+  amountText: { fontSize: 56, fontWeight: '700', color: '${t.text}', marginLeft: 4 },
+  recipientSection: { marginBottom: 20 },
+  sectionLabel: { fontSize: 14, fontWeight: '600', color: '${t.textSecondary}', marginBottom: 12 },
+  recipientList: { gap: 16, paddingRight: 20 },
+  recipientItem: { alignItems: 'center', opacity: 0.6 },
+  recipientSelected: { opacity: 1 },
+  recipientAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  recipientInitials: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  recipientName: { fontSize: 12, color: '${t.text}' },
+  noteInput: { backgroundColor: '${t.surface}', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: '${t.text}', marginBottom: 20 },
+  keypad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginBottom: 20 },
+  keypadButton: { width: '30%', paddingVertical: 16, alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12 },
+  keypadText: { fontSize: 24, fontWeight: '600', color: '${t.text}' },
+  sendButton: { backgroundColor: '${t.primary}', borderRadius: 12, paddingVertical: 16, alignItems: 'center' },
+  sendButtonDisabled: { opacity: 0.4 },
+  sendButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Bill Payments Screen (Fintech) ─────────────────────────────────
+
+  private generateBillPaymentsScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Bill payments with upcoming bills, payment history, and scheduling"}
+ * Generated by Mokkoi
+ */
+interface Bill {
+  id: string;
+  name: string;
+  amount: string;
+  dueDate: string;
+  icon: string;
+  status: 'upcoming' | 'paid' | 'overdue';
+  autopay: boolean;
+}
+
+const BILLS: Bill[] = [
+  { id: '1', name: 'Electric Company', amount: '\\$127.50', dueDate: 'Mar 18', icon: '\\u26A1', status: 'upcoming', autopay: true },
+  { id: '2', name: 'Internet Provider', amount: '\\$79.99', dueDate: 'Mar 20', icon: '\\uD83C\\uDF10', status: 'upcoming', autopay: true },
+  { id: '3', name: 'Car Insurance', amount: '\\$189.00', dueDate: 'Mar 22', icon: '\\uD83D\\uDE97', status: 'upcoming', autopay: false },
+  { id: '4', name: 'Rent', amount: '\\$1,850.00', dueDate: 'Apr 1', icon: '\\uD83C\\uDFE0', status: 'upcoming', autopay: false },
+  { id: '5', name: 'Phone Bill', amount: '\\$65.00', dueDate: 'Mar 10', icon: '\\uD83D\\uDCF1', status: 'paid', autopay: true },
+  { id: '6', name: 'Streaming Service', amount: '\\$15.99', dueDate: 'Mar 8', icon: '\\uD83C\\uDFAC', status: 'paid', autopay: true },
+  { id: '7', name: 'Gym Membership', amount: '\\$49.99', dueDate: 'Mar 5', icon: '\\uD83C\\uDFCB\\uFE0F', status: 'paid', autopay: true },
+];
+
+const ${name} = () => {
+  const upcoming = BILLS.filter(b => b.status === 'upcoming');
+  const paid = BILLS.filter(b => b.status === 'paid');
+  const totalUpcoming = upcoming.reduce((sum, b) => sum + parseFloat(b.amount.replace(/[\\$,]/g, '')), 0);
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Bills</Text>
+        <Text style={styles.subtitle}>Manage your payments</Text>
+
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryLabel}>Due This Month</Text>
+          <Text style={styles.summaryAmount} accessibilityLabel={\\\`Total due: \\\${totalUpcoming.toFixed(2)} dollars\\\`}>
+            {'$'}{totalUpcoming.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          </Text>
+          <Text style={styles.summaryDetail}>{upcoming.length} upcoming payments</Text>
+        </View>
+
+        <Text style={styles.sectionTitle}>Upcoming</Text>
+        {upcoming.map((bill) => (
+          <TouchableOpacity key={bill.id} style={styles.billRow} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`\\\${bill.name}, \\\${bill.amount}, due \\\${bill.dueDate}\\\`}>
+            <View style={styles.billIcon}>
+              <Text style={styles.billEmoji}>{bill.icon}</Text>
+            </View>
+            <View style={styles.billInfo}>
+              <Text style={styles.billName}>{bill.name}</Text>
+              <Text style={styles.billDue}>Due {bill.dueDate}{bill.autopay ? ' \\u00b7 Autopay' : ''}</Text>
+            </View>
+            <Text style={styles.billAmount}>{bill.amount}</Text>
+          </TouchableOpacity>
+        ))}
+
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Payment History</Text>
+        {paid.map((bill) => (
+          <View key={bill.id} style={[styles.billRow, styles.billPaid]}>
+            <View style={styles.billIcon}>
+              <Text style={styles.billEmoji}>{bill.icon}</Text>
+            </View>
+            <View style={styles.billInfo}>
+              <Text style={styles.billName}>{bill.name}</Text>
+              <Text style={styles.billDue}>Paid {bill.dueDate}</Text>
+            </View>
+            <View style={styles.paidBadge}>
+              <Text style={styles.paidText}>Paid</Text>
+            </View>
+          </View>
+        ))}
+
+        <TouchableOpacity style={styles.addButton} accessibilityRole="button" accessibilityLabel="Schedule a payment">
+          <Text style={styles.addButtonText}>+ Schedule Payment</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 20 },
+  summaryCard: { backgroundColor: '${t.primary}', borderRadius: 16, padding: 24, marginBottom: 24 },
+  summaryLabel: { fontSize: 14, color: '#FFFFFF', opacity: 0.8 },
+  summaryAmount: { fontSize: 32, fontWeight: '700', color: '#FFFFFF', marginTop: 4 },
+  summaryDetail: { fontSize: 13, color: '#FFFFFF', opacity: 0.7, marginTop: 8 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}', marginBottom: 12 },
+  billRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, marginBottom: 8 },
+  billPaid: { opacity: 0.6 },
+  billIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center' },
+  billEmoji: { fontSize: 20 },
+  billInfo: { flex: 1, marginLeft: 12 },
+  billName: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  billDue: { fontSize: 13, color: '${t.textSecondary}', marginTop: 2 },
+  billAmount: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  paidBadge: { backgroundColor: '${t.success}20', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
+  paidText: { fontSize: 12, fontWeight: '600', color: '${t.success}' },
+  addButton: { backgroundColor: '${t.surface}', borderWidth: 1, borderColor: '${t.primary}', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 16 },
+  addButtonText: { fontSize: 16, fontWeight: '600', color: '${t.primary}' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Stories / Reels Viewer Screen (Social) ──────────────────────────
+
+  private generateStoriesViewerScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  TouchableOpacity,
+  StatusBar,
+  Dimensions,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Full-screen stories/reels viewer with progress bars and user overlay"}
+ * Generated by Mokkoi
+ */
+interface Story {
+  id: string;
+  user: string;
+  initials: string;
+  timeAgo: string;
+  isOwn: boolean;
+}
+
+const STORIES: Story[] = [
+  { id: '1', user: 'emma_designs', initials: 'ED', timeAgo: '2h ago', isOwn: false },
+  { id: '2', user: 'travel_max', initials: 'TM', timeAgo: '4h ago', isOwn: false },
+  { id: '3', user: 'foodie_anna', initials: 'FA', timeAgo: '6h ago', isOwn: false },
+];
+
+const STORY_COUNT = 4;
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+const ${name} = () => {
+  const [currentStory, setCurrentStory] = useState(0);
+  const [currentSegment, setCurrentSegment] = useState(1);
+  const story = STORIES[currentStory];
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
+      <View style={styles.mediaPlaceholder}>
+        <Text style={styles.mediaText}>Story Content</Text>
+      </View>
+
+      <SafeAreaView style={styles.overlay}>
+        <View style={styles.progressBars}>
+          {Array.from({ length: STORY_COUNT }).map((_, i) => (
+            <View key={i} style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: i < currentSegment ? '100%' : i === currentSegment ? '50%' : '0%' }]} />
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.userRow}>
+          <View style={styles.userInfo}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{story.initials}</Text>
+            </View>
+            <View>
+              <Text style={styles.userName}>{story.user}</Text>
+              <Text style={styles.timeAgo}>{story.timeAgo}</Text>
+            </View>
+          </View>
+          <TouchableOpacity style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close stories">
+            <Text style={styles.closeIcon}>\\u2715</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.tapZones}>
+          <TouchableOpacity style={styles.tapLeft} onPress={() => setCurrentSegment(Math.max(0, currentSegment - 1))} accessibilityRole="button" accessibilityLabel="Previous story" />
+          <TouchableOpacity style={styles.tapRight} onPress={() => setCurrentSegment(Math.min(STORY_COUNT - 1, currentSegment + 1))} accessibilityRole="button" accessibilityLabel="Next story" />
+        </View>
+
+        <View style={styles.bottomBar}>
+          <View style={styles.replyInput}>
+            <Text style={styles.replyPlaceholder}>Send a message...</Text>
+          </View>
+          <TouchableOpacity style={styles.likeButton} accessibilityRole="button" accessibilityLabel="Like story">
+            <Text style={styles.likeIcon}>\\u2764</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.shareButton} accessibilityRole="button" accessibilityLabel="Share story">
+            <Text style={styles.shareIcon}>\\u27A4</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#000000' },
+  mediaPlaceholder: { ...StyleSheet.absoluteFillObject, backgroundColor: '${t.surface}', alignItems: 'center', justifyContent: 'center' },
+  mediaText: { fontSize: 18, color: '${t.textSecondary}' },
+  overlay: { flex: 1, justifyContent: 'space-between' },
+  progressBars: { flexDirection: 'row', gap: 4, paddingHorizontal: 12, paddingTop: Platform.OS === 'ios' ? 8 : 16 },
+  progressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
+  progressFill: { height: 3, borderRadius: 2, backgroundColor: '#FFFFFF' },
+  userRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, marginTop: 12 },
+  userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '${t.primary}', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  userName: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
+  timeAgo: { fontSize: 12, color: 'rgba(255,255,255,0.6)' },
+  closeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  closeIcon: { fontSize: 20, color: '#FFFFFF' },
+  tapZones: { flex: 1, flexDirection: 'row' },
+  tapLeft: { flex: 1 },
+  tapRight: { flex: 2 },
+  bottomBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, gap: 12 },
+  replyInput: { flex: 1, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10 },
+  replyPlaceholder: { fontSize: 14, color: 'rgba(255,255,255,0.5)' },
+  likeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  likeIcon: { fontSize: 24, color: '#FFFFFF' },
+  shareButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  shareIcon: { fontSize: 22, color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Create Post Screen (Social) ────────────────────────────────────
+
+  private generateCreatePostScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Create a new post with text, media, tags, and location"}
+ * Generated by Mokkoi
+ */
+const ${name} = () => {
+  const [postText, setPostText] = useState('');
+  const [selectedMedia, setSelectedMedia] = useState<string[]>([]);
+
+  const mediaOptions = [
+    { id: '1', icon: '\\uD83D\\uDCF7', label: 'Photo' },
+    { id: '2', icon: '\\uD83C\\uDFA5', label: 'Video' },
+    { id: '3', icon: '\\uD83D\\uDCCA', label: 'Poll' },
+  ];
+
+  const actionItems = [
+    { icon: '\\uD83D\\uDC64', label: 'Tag People' },
+    { icon: '\\uD83D\\uDCCD', label: 'Add Location' },
+    { icon: '#\\uFE0F\\u20E3', label: 'Add Hashtags' },
+    { icon: '\\uD83D\\uDD17', label: 'Add Link' },
+  ];
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.cancelButton} accessibilityRole="button" accessibilityLabel="Cancel">
+          <Text style={styles.cancelText}>Cancel</Text>
+        </TouchableOpacity>
+        <Text style={styles.headerTitle} accessibilityRole="header">New Post</Text>
+        <TouchableOpacity style={[styles.postButton, !postText && styles.postButtonDisabled]} disabled={!postText} accessibilityRole="button" accessibilityLabel="Publish post">
+          <Text style={styles.postButtonText}>Post</Text>
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.authorRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>JD</Text>
+          </View>
+          <View>
+            <Text style={styles.authorName}>John Doe</Text>
+            <TouchableOpacity style={styles.visibilityPicker} accessibilityRole="button" accessibilityLabel="Change post visibility">
+              <Text style={styles.visibilityText}>\\uD83C\\uDF10 Public \\u25BE</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <TextInput
+          style={styles.postInput}
+          placeholder="What's on your mind?"
+          placeholderTextColor="${t.textSecondary}"
+          value={postText}
+          onChangeText={setPostText}
+          multiline
+          textAlignVertical="top"
+          accessibilityLabel="Post text"
+        />
+
+        {selectedMedia.length === 0 && (
+          <View style={styles.mediaSection}>
+            <Text style={styles.mediaSectionTitle}>Add to your post</Text>
+            <View style={styles.mediaOptions}>
+              {mediaOptions.map((opt) => (
+                <TouchableOpacity key={opt.id} style={styles.mediaOption} accessibilityRole="button" accessibilityLabel={opt.label}>
+                  <Text style={styles.mediaEmoji}>{opt.icon}</Text>
+                  <Text style={styles.mediaLabel}>{opt.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <View style={styles.actionsSection}>
+          {actionItems.map((item, i) => (
+            <TouchableOpacity key={i} style={styles.actionRow} accessibilityRole="button" accessibilityLabel={item.label}>
+              <Text style={styles.actionIcon}>{item.icon}</Text>
+              <Text style={styles.actionLabel}>{item.label}</Text>
+              <Text style={styles.actionChevron}>\\u203A</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '${t.border}' },
+  cancelButton: { padding: 8 },
+  cancelText: { fontSize: 16, color: '${t.textSecondary}' },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: '${t.text}' },
+  postButton: { backgroundColor: '${t.primary}', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 20 },
+  postButtonDisabled: { opacity: 0.4 },
+  postButtonText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },
+  authorRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 16 },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '${t.primary}', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  authorName: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  visibilityPicker: { marginTop: 2 },
+  visibilityText: { fontSize: 12, color: '${t.textSecondary}' },
+  postInput: { fontSize: 18, color: '${t.text}', minHeight: 120, paddingVertical: 0, lineHeight: 26 },
+  mediaSection: { marginTop: 20, marginBottom: 20 },
+  mediaSectionTitle: { fontSize: 14, fontWeight: '600', color: '${t.textSecondary}', marginBottom: 12 },
+  mediaOptions: { flexDirection: 'row', gap: 12 },
+  mediaOption: { flex: 1, alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, gap: 8 },
+  mediaEmoji: { fontSize: 28 },
+  mediaLabel: { fontSize: 13, fontWeight: '500', color: '${t.text}' },
+  actionsSection: { backgroundColor: '${t.surface}', borderRadius: 12, overflow: 'hidden' },
+  actionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '${t.border}' },
+  actionIcon: { fontSize: 20, width: 32 },
+  actionLabel: { flex: 1, fontSize: 15, color: '${t.text}' },
+  actionChevron: { fontSize: 20, color: '${t.textSecondary}' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Messages List Screen (Social) ──────────────────────────────────
+
+  private generateMessagesListScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Conversations list with avatars, last message, and timestamps"}
+ * Generated by Mokkoi
+ */
+interface Conversation {
+  id: string;
+  name: string;
+  initials: string;
+  lastMessage: string;
+  time: string;
+  unread: number;
+  online: boolean;
+}
+
+const CONVERSATIONS: Conversation[] = [
+  { id: '1', name: 'Sarah Chen', initials: 'SC', lastMessage: 'Sounds great! See you at 7 \\uD83C\\uDF89', time: '2m', unread: 2, online: true },
+  { id: '2', name: 'Design Team', initials: 'DT', lastMessage: 'Emma: Updated the mockups', time: '15m', unread: 5, online: false },
+  { id: '3', name: 'Mike Johnson', initials: 'MJ', lastMessage: 'Thanks for the code review!', time: '1h', unread: 0, online: true },
+  { id: '4', name: 'Alex Rivera', initials: 'AR', lastMessage: 'Can you check the PR?', time: '2h', unread: 1, online: false },
+  { id: '5', name: 'Lisa Park', initials: 'LP', lastMessage: 'The meeting is rescheduled', time: '3h', unread: 0, online: false },
+  { id: '6', name: 'Running Club', initials: 'RC', lastMessage: 'Dan: Who is joining Saturday?', time: '5h', unread: 0, online: false },
+  { id: '7', name: 'Mom', initials: 'MO', lastMessage: 'Call me when you can \\u2764\\uFE0F', time: '1d', unread: 0, online: false },
+  { id: '8', name: 'Jake Williams', initials: 'JW', lastMessage: 'You: Sent a photo', time: '2d', unread: 0, online: false },
+];
+
+const ${name} = () => {
+  const renderConversation = ({ item }: { item: Conversation }) => (
+    <TouchableOpacity style={styles.conversationRow} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`Chat with \\\${item.name}, \\\${item.unread ? \\\`\\\${item.unread} unread messages\\\` : 'no unread messages'}\\\`}>
+      <View style={styles.avatarContainer}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{item.initials}</Text>
+        </View>
+        {item.online && <View style={styles.onlineDot} />}
+      </View>
+      <View style={styles.conversationContent}>
+        <View style={styles.conversationHeader}>
+          <Text style={[styles.conversationName, item.unread > 0 && styles.unreadName]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[styles.conversationTime, item.unread > 0 && styles.unreadTime]}>{item.time}</Text>
+        </View>
+        <View style={styles.messageRow}>
+          <Text style={[styles.lastMessage, item.unread > 0 && styles.unreadMessage]} numberOfLines={1}>{item.lastMessage}</Text>
+          {item.unread > 0 && (
+            <View style={styles.unreadBadge}>
+              <Text style={styles.unreadCount}>{item.unread}</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <View style={styles.header}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Messages</Text>
+        <TouchableOpacity style={styles.composeButton} accessibilityRole="button" accessibilityLabel="New message">
+          <Text style={styles.composeIcon}>\\u270F\\uFE0F</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search conversations..."
+          placeholderTextColor="${t.textSecondary}"
+          accessibilityLabel="Search conversations"
+        />
+      </View>
+      <FlatList
+        data={CONVERSATIONS}
+        renderItem={renderConversation}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+      />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}' },
+  composeButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '${t.primary}', alignItems: 'center', justifyContent: 'center' },
+  composeIcon: { fontSize: 18 },
+  searchContainer: { paddingHorizontal: 20, paddingVertical: 12 },
+  searchInput: { backgroundColor: '${t.surface}', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: '${t.text}' },
+  listContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  conversationRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '${t.border}' },
+  avatarContainer: { position: 'relative' },
+  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: '${t.surface}', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 16, fontWeight: '600', color: '${t.primary}' },
+  onlineDot: { position: 'absolute', bottom: 1, right: 1, width: 14, height: 14, borderRadius: 7, backgroundColor: '${t.success}', borderWidth: 2, borderColor: '${t.background}' },
+  conversationContent: { flex: 1, marginLeft: 12 },
+  conversationHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  conversationName: { fontSize: 16, fontWeight: '500', color: '${t.text}', flex: 1 },
+  unreadName: { fontWeight: '700' },
+  conversationTime: { fontSize: 13, color: '${t.textSecondary}', marginLeft: 8 },
+  unreadTime: { color: '${t.primary}' },
+  messageRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  lastMessage: { fontSize: 14, color: '${t.textSecondary}', flex: 1 },
+  unreadMessage: { color: '${t.text}' },
+  unreadBadge: { backgroundColor: '${t.primary}', borderRadius: 10, minWidth: 20, height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, marginLeft: 8 },
+  unreadCount: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Order History Screen (E-commerce) ───────────────────────────────
+
+  private generateOrderHistoryScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Order history with status tracking, items, and delivery info"}
+ * Generated by Mokkoi
+ */
+interface Order {
+  id: string;
+  orderNumber: string;
+  date: string;
+  total: string;
+  itemCount: number;
+  status: 'delivered' | 'shipped' | 'processing' | 'cancelled';
+  items: string[];
+  trackingAvailable: boolean;
+}
+
+const ORDERS: Order[] = [
+  { id: '1', orderNumber: '#ORD-4821', date: 'Mar 12, 2026', total: '\\$129.97', itemCount: 3, status: 'shipped', items: ['Wireless Headphones', 'USB-C Cable', 'Phone Case'], trackingAvailable: true },
+  { id: '2', orderNumber: '#ORD-4798', date: 'Mar 5, 2026', total: '\\$249.99', itemCount: 1, status: 'delivered', items: ['Smart Watch'], trackingAvailable: false },
+  { id: '3', orderNumber: '#ORD-4756', date: 'Feb 28, 2026', total: '\\$84.98', itemCount: 2, status: 'delivered', items: ['Running Shoes', 'Water Bottle'], trackingAvailable: false },
+  { id: '4', orderNumber: '#ORD-4702', date: 'Feb 15, 2026', total: '\\$59.99', itemCount: 1, status: 'cancelled', items: ['Backpack'], trackingAvailable: false },
+  { id: '5', orderNumber: '#ORD-4651', date: 'Feb 1, 2026', total: '\\$34.99', itemCount: 1, status: 'delivered', items: ['Sunglasses'], trackingAvailable: false },
+];
+
+const STATUS_CONFIG = {
+  delivered: { label: 'Delivered', color: '${t.success}' },
+  shipped: { label: 'Shipped', color: '${t.primary}' },
+  processing: { label: 'Processing', color: '${t.accent}' },
+  cancelled: { label: 'Cancelled', color: '${t.error}' },
+};
+
+const ${name} = () => {
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">My Orders</Text>
+        <Text style={styles.subtitle}>{ORDERS.length} orders</Text>
+
+        {ORDERS.map((order) => {
+          const statusInfo = STATUS_CONFIG[order.status];
+          return (
+            <TouchableOpacity key={order.id} style={styles.orderCard} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`Order \\\${order.orderNumber}, \\\${statusInfo.label}, \\\${order.total}\\\`}>
+              <View style={styles.orderHeader}>
+                <Text style={styles.orderNumber}>{order.orderNumber}</Text>
+                <View style={[styles.statusBadge, { backgroundColor: statusInfo.color + '1A' }]}>
+                  <Text style={[styles.statusText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
+                </View>
+              </View>
+              <Text style={styles.orderDate}>{order.date}</Text>
+              <View style={styles.orderItems}>
+                {order.items.map((item, i) => (
+                  <View key={i} style={styles.itemRow}>
+                    <View style={styles.itemDot} />
+                    <Text style={styles.itemText}>{item}</Text>
+                  </View>
+                ))}
+              </View>
+              <View style={styles.orderFooter}>
+                <Text style={styles.orderTotal}>{order.total} \\u00b7 {order.itemCount} item{order.itemCount > 1 ? 's' : ''}</Text>
+                {order.trackingAvailable && (
+                  <TouchableOpacity style={styles.trackButton} accessibilityRole="button" accessibilityLabel="Track order">
+                    <Text style={styles.trackButtonText}>Track</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 20 },
+  orderCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 16, marginBottom: 12 },
+  orderHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  orderNumber: { fontSize: 16, fontWeight: '700', color: '${t.text}' },
+  statusBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  statusText: { fontSize: 12, fontWeight: '600' },
+  orderDate: { fontSize: 13, color: '${t.textSecondary}', marginBottom: 12 },
+  orderItems: { gap: 6, marginBottom: 12 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  itemDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '${t.border}' },
+  itemText: { fontSize: 14, color: '${t.text}' },
+  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '${t.border}', paddingTop: 12 },
+  orderTotal: { fontSize: 14, fontWeight: '600', color: '${t.textSecondary}' },
+  trackButton: { backgroundColor: '${t.primary}', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 16 },
+  trackButtonText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Wishlist Screen (E-commerce) ───────────────────────────────────
+
+  private generateWishlistScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Wishlist with saved items grid, remove and add-to-cart actions"}
+ * Generated by Mokkoi
+ */
+interface WishlistItem {
+  id: string;
+  name: string;
+  price: string;
+  originalPrice?: string;
+  rating: number;
+  inStock: boolean;
+  image: string;
+}
+
+const ITEMS: WishlistItem[] = [
+  { id: '1', name: 'Wireless Headphones', price: '\\$79.99', rating: 4.8, inStock: true, image: '\\uD83C\\uDFA7' },
+  { id: '2', name: 'Smart Watch', price: '\\$199.99', originalPrice: '\\$249.99', rating: 4.7, inStock: true, image: '\\u231A' },
+  { id: '3', name: 'Running Shoes', price: '\\$129.00', rating: 4.6, inStock: true, image: '\\uD83D\\uDC5F' },
+  { id: '4', name: 'Backpack', price: '\\$59.99', rating: 4.5, inStock: false, image: '\\uD83C\\uDF92' },
+  { id: '5', name: 'Sunglasses', price: '\\$34.99', originalPrice: '\\$69.99', rating: 4.3, inStock: true, image: '\\uD83D\\uDD76' },
+  { id: '6', name: 'Desk Lamp', price: '\\$44.99', rating: 4.4, inStock: true, image: '\\uD83D\\uDCA1' },
+];
+
+const ${name} = () => {
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Wishlist</Text>
+        <Text style={styles.subtitle}>{ITEMS.length} saved items</Text>
+
+        <View style={styles.grid}>
+          {ITEMS.map((item) => (
+            <View key={item.id} style={styles.itemCard}>
+              <TouchableOpacity style={styles.removeButton} accessibilityRole="button" accessibilityLabel={\\\`Remove \\\${item.name} from wishlist\\\`}>
+                <Text style={styles.removeIcon}>\\u2715</Text>
+              </TouchableOpacity>
+              <View style={styles.imagePlaceholder}>
+                <Text style={styles.imageEmoji}>{item.image}</Text>
+              </View>
+              <Text style={styles.itemName} numberOfLines={2}>{item.name}</Text>
+              <View style={styles.priceRow}>
+                <Text style={styles.itemPrice}>{item.price}</Text>
+                {item.originalPrice && <Text style={styles.originalPrice}>{item.originalPrice}</Text>}
+              </View>
+              <View style={styles.ratingRow}>
+                <Text style={styles.star}>\\u2605</Text>
+                <Text style={styles.ratingText}>{item.rating}</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.addToCartButton, !item.inStock && styles.outOfStock]}
+                disabled={!item.inStock}
+                accessibilityRole="button"
+                accessibilityLabel={item.inStock ? \\\`Add \\\${item.name} to cart\\\` : \\\`\\\${item.name} is out of stock\\\`}
+              >
+                <Text style={styles.addToCartText}>{item.inStock ? 'Add to Cart' : 'Out of Stock'}</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 20 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  itemCard: { width: '47%', flexGrow: 1, backgroundColor: '${t.surface}', borderRadius: 16, padding: 12, position: 'relative' },
+  removeButton: { position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center', zIndex: 1 },
+  removeIcon: { fontSize: 12, color: '${t.textSecondary}' },
+  imagePlaceholder: { height: 100, borderRadius: 12, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  imageEmoji: { fontSize: 36 },
+  itemName: { fontSize: 14, fontWeight: '600', color: '${t.text}', marginBottom: 4 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
+  itemPrice: { fontSize: 16, fontWeight: '700', color: '${t.text}' },
+  originalPrice: { fontSize: 13, color: '${t.textSecondary}', textDecorationLine: 'line-through' },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8 },
+  star: { fontSize: 12, color: '#F59E0B' },
+  ratingText: { fontSize: 12, color: '${t.textSecondary}' },
+  addToCartButton: { backgroundColor: '${t.primary}', borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
+  outOfStock: { backgroundColor: '${t.border}' },
+  addToCartText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Reviews Screen (E-commerce) ────────────────────────────────────
+
+  private generateReviewsScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Product reviews with rating summary, review cards, and write review"}
+ * Generated by Mokkoi
+ */
+interface Review {
+  id: string;
+  author: string;
+  initials: string;
+  rating: number;
+  date: string;
+  title: string;
+  body: string;
+  helpful: number;
+}
+
+const REVIEWS: Review[] = [
+  { id: '1', author: 'Sarah M.', initials: 'SM', rating: 5, date: 'Mar 10, 2026', title: 'Excellent quality!', body: 'Exceeded my expectations. The build quality is fantastic and it works exactly as described. Would definitely recommend to anyone.', helpful: 24 },
+  { id: '2', author: 'Mike R.', initials: 'MR', rating: 4, date: 'Mar 5, 2026', title: 'Great value', body: 'Very good product for the price. Minor issue with the packaging but the product itself is solid.', helpful: 12 },
+  { id: '3', author: 'Emma L.', initials: 'EL', rating: 5, date: 'Feb 28, 2026', title: 'Love it!', body: 'This is exactly what I was looking for. Fast shipping too!', helpful: 8 },
+  { id: '4', author: 'Alex K.', initials: 'AK', rating: 3, date: 'Feb 20, 2026', title: 'Decent but could improve', body: 'The product is okay but the battery life could be better. Otherwise it does what it says.', helpful: 5 },
+  { id: '5', author: 'Lisa P.', initials: 'LP', rating: 5, date: 'Feb 15, 2026', title: 'Perfect gift', body: 'Bought this as a gift and they absolutely loved it. Great quality and presentation.', helpful: 18 },
+];
+
+const RATING_DIST = [
+  { stars: 5, count: 128, percent: 65 },
+  { stars: 4, count: 42, percent: 21 },
+  { stars: 3, count: 18, percent: 9 },
+  { stars: 2, count: 6, percent: 3 },
+  { stars: 1, count: 3, percent: 2 },
+];
+
+const ${name} = () => {
+  const avgRating = 4.5;
+  const totalReviews = 197;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Reviews</Text>
+
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryLeft}>
+            <Text style={styles.avgRating}>{avgRating}</Text>
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Text key={star} style={[styles.star, star <= Math.round(avgRating) && styles.starActive]}>\\u2605</Text>
+              ))}
+            </View>
+            <Text style={styles.totalReviews}>{totalReviews} reviews</Text>
+          </View>
+          <View style={styles.summaryRight}>
+            {RATING_DIST.map((dist) => (
+              <View key={dist.stars} style={styles.distRow}>
+                <Text style={styles.distLabel}>{dist.stars}</Text>
+                <View style={styles.distBarBg}>
+                  <View style={[styles.distBarFill, { width: \\\`\\\${dist.percent}%\\\` }]} />
+                </View>
+                <Text style={styles.distCount}>{dist.count}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.writeButton} accessibilityRole="button" accessibilityLabel="Write a review">
+          <Text style={styles.writeButtonText}>\\u270F\\uFE0F Write a Review</Text>
+        </TouchableOpacity>
+
+        {REVIEWS.map((review) => (
+          <View key={review.id} style={styles.reviewCard}>
+            <View style={styles.reviewHeader}>
+              <View style={styles.reviewAuthor}>
+                <View style={styles.authorAvatar}>
+                  <Text style={styles.authorInitials}>{review.initials}</Text>
+                </View>
+                <View>
+                  <Text style={styles.authorName}>{review.author}</Text>
+                  <Text style={styles.reviewDate}>{review.date}</Text>
+                </View>
+              </View>
+              <View style={styles.reviewStars}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Text key={star} style={[styles.reviewStar, star <= review.rating && styles.starActive]}>\\u2605</Text>
+                ))}
+              </View>
+            </View>
+            <Text style={styles.reviewTitle}>{review.title}</Text>
+            <Text style={styles.reviewBody}>{review.body}</Text>
+            <TouchableOpacity style={styles.helpfulButton} accessibilityRole="button" accessibilityLabel={\\\`Mark as helpful, \\\${review.helpful} found helpful\\\`}>
+              <Text style={styles.helpfulText}>\\uD83D\\uDC4D Helpful ({review.helpful})</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 20 },
+  summaryCard: { flexDirection: 'row', backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 16 },
+  summaryLeft: { alignItems: 'center', paddingRight: 20, borderRightWidth: 1, borderRightColor: '${t.border}' },
+  avgRating: { fontSize: 48, fontWeight: '700', color: '${t.text}' },
+  starsRow: { flexDirection: 'row', gap: 2, marginVertical: 4 },
+  star: { fontSize: 16, color: '${t.border}' },
+  starActive: { color: '#F59E0B' },
+  totalReviews: { fontSize: 13, color: '${t.textSecondary}' },
+  summaryRight: { flex: 1, justifyContent: 'center', paddingLeft: 20, gap: 4 },
+  distRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  distLabel: { fontSize: 12, color: '${t.textSecondary}', width: 12, textAlign: 'center' },
+  distBarBg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '${t.border}', overflow: 'hidden' },
+  distBarFill: { height: 6, borderRadius: 3, backgroundColor: '#F59E0B' },
+  distCount: { fontSize: 11, color: '${t.textSecondary}', width: 28, textAlign: 'right' },
+  writeButton: { backgroundColor: '${t.surface}', borderWidth: 1, borderColor: '${t.primary}', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginBottom: 20 },
+  writeButtonText: { fontSize: 15, fontWeight: '600', color: '${t.primary}' },
+  reviewCard: { backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, marginBottom: 12 },
+  reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  reviewAuthor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  authorAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center' },
+  authorInitials: { fontSize: 13, fontWeight: '600', color: '${t.primary}' },
+  authorName: { fontSize: 14, fontWeight: '600', color: '${t.text}' },
+  reviewDate: { fontSize: 12, color: '${t.textSecondary}' },
+  reviewStars: { flexDirection: 'row', gap: 1 },
+  reviewStar: { fontSize: 12, color: '${t.border}' },
+  reviewTitle: { fontSize: 15, fontWeight: '600', color: '${t.text}', marginBottom: 6 },
+  reviewBody: { fontSize: 14, color: '${t.textSecondary}', lineHeight: 20, marginBottom: 12 },
+  helpfulButton: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, backgroundColor: '${t.background}', borderRadius: 8 },
+  helpfulText: { fontSize: 13, color: '${t.textSecondary}' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Medication Tracker Screen (Health) ──────────────────────────────
+
+  private generateMedicationTrackerScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Medication tracker with schedule, adherence streak, and reminders"}
+ * Generated by Mokkoi
+ */
+interface Medication {
+  id: string;
+  name: string;
+  dosage: string;
+  frequency: string;
+  time: string;
+  taken: boolean;
+  icon: string;
+}
+
+const MEDICATIONS: Medication[] = [
+  { id: '1', name: 'Vitamin D', dosage: '1000 IU', frequency: 'Daily', time: '8:00 AM', taken: true, icon: '\\u2600\\uFE0F' },
+  { id: '2', name: 'Omega-3', dosage: '1000mg', frequency: 'Daily', time: '8:00 AM', taken: true, icon: '\\uD83D\\uDC1F' },
+  { id: '3', name: 'Multivitamin', dosage: '1 tablet', frequency: 'Daily', time: '12:00 PM', taken: false, icon: '\\uD83D\\uDC8A' },
+  { id: '4', name: 'Magnesium', dosage: '400mg', frequency: 'Daily', time: '9:00 PM', taken: false, icon: '\\uD83C\\uDF19' },
+  { id: '5', name: 'Probiotic', dosage: '1 capsule', frequency: 'Daily', time: '8:00 AM', taken: true, icon: '\\uD83E\\uDDA0' },
+];
+
+const WEEK_ADHERENCE = [
+  { day: 'Mon', taken: 4, total: 4 },
+  { day: 'Tue', taken: 4, total: 4 },
+  { day: 'Wed', taken: 3, total: 4 },
+  { day: 'Thu', taken: 4, total: 4 },
+  { day: 'Fri', taken: 4, total: 4 },
+  { day: 'Sat', taken: 2, total: 4 },
+  { day: 'Sun', taken: 3, total: 5 },
+];
+
+const ${name} = () => {
+  const takenToday = MEDICATIONS.filter(m => m.taken).length;
+  const streak = 12;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Medications</Text>
+
+        <View style={styles.streakCard}>
+          <View style={styles.streakInfo}>
+            <Text style={styles.streakNumber}>{streak}</Text>
+            <Text style={styles.streakLabel}>day streak \\uD83D\\uDD25</Text>
+          </View>
+          <View style={styles.todayProgress}>
+            <Text style={styles.todayText}>{takenToday}/{MEDICATIONS.length} taken today</Text>
+            <View style={styles.progressBarBg}>
+              <View style={[styles.progressBarFill, { width: \\\`\\\${(takenToday / MEDICATIONS.length) * 100}%\\\` }]} />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.weekCard}>
+          <Text style={styles.sectionTitle}>This Week</Text>
+          <View style={styles.weekRow}>
+            {WEEK_ADHERENCE.map((day, i) => (
+              <View key={i} style={styles.dayCol} accessibilityLabel={\\\`\\\${day.day}: \\\${day.taken} of \\\${day.total} taken\\\`}>
+                <View style={[styles.dayDot, day.taken === day.total ? styles.dayComplete : day.taken > 0 ? styles.dayPartial : styles.dayMissed]} />
+                <Text style={styles.dayLabel}>{day.day}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <Text style={styles.sectionTitle}>Today's Schedule</Text>
+        {MEDICATIONS.map((med) => (
+          <TouchableOpacity key={med.id} style={[styles.medCard, med.taken && styles.medTaken]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`\\\${med.name}, \\\${med.dosage}, \\\${med.taken ? 'taken' : 'not taken'}\\\`}>
+            <Text style={styles.medIcon}>{med.icon}</Text>
+            <View style={styles.medInfo}>
+              <Text style={[styles.medName, med.taken && styles.medNameTaken]}>{med.name}</Text>
+              <Text style={styles.medDosage}>{med.dosage} \\u00b7 {med.time}</Text>
+            </View>
+            <View style={[styles.checkCircle, med.taken && styles.checkCircleDone]}>
+              {med.taken && <Text style={styles.checkMark}>\\u2713</Text>}
+            </View>
+          </TouchableOpacity>
+        ))}
+
+        <TouchableOpacity style={styles.addButton} accessibilityRole="button" accessibilityLabel="Add medication">
+          <Text style={styles.addButtonText}>+ Add Medication</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 20 },
+  streakCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 16 },
+  streakInfo: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 16 },
+  streakNumber: { fontSize: 36, fontWeight: '700', color: '${t.primary}' },
+  streakLabel: { fontSize: 16, color: '${t.text}' },
+  todayProgress: { gap: 8 },
+  todayText: { fontSize: 14, color: '${t.textSecondary}' },
+  progressBarBg: { height: 8, borderRadius: 4, backgroundColor: '${t.border}' },
+  progressBarFill: { height: 8, borderRadius: 4, backgroundColor: '${t.success}' },
+  weekCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 20 },
+  weekRow: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 12 },
+  dayCol: { alignItems: 'center', gap: 8 },
+  dayDot: { width: 28, height: 28, borderRadius: 14 },
+  dayComplete: { backgroundColor: '${t.success}' },
+  dayPartial: { backgroundColor: '${t.accent}' },
+  dayMissed: { backgroundColor: '${t.border}' },
+  dayLabel: { fontSize: 11, color: '${t.textSecondary}' },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}', marginBottom: 12 },
+  medCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, marginBottom: 8 },
+  medTaken: { opacity: 0.6 },
+  medIcon: { fontSize: 24, width: 40 },
+  medInfo: { flex: 1 },
+  medName: { fontSize: 16, fontWeight: '600', color: '${t.text}' },
+  medNameTaken: { textDecorationLine: 'line-through' },
+  medDosage: { fontSize: 13, color: '${t.textSecondary}', marginTop: 2 },
+  checkCircle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '${t.border}', alignItems: 'center', justifyContent: 'center' },
+  checkCircleDone: { backgroundColor: '${t.success}', borderColor: '${t.success}' },
+  checkMark: { fontSize: 14, color: '#FFFFFF', fontWeight: '700' },
+  addButton: { backgroundColor: '${t.primary}', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8 },
+  addButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Mood Tracker Screen (Health) ───────────────────────────────────
+
+  private generateMoodTrackerScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Mood tracker with mood selector, journal entry, and mood history"}
+ * Generated by Mokkoi
+ */
+interface MoodOption {
+  emoji: string;
+  label: string;
+  color: string;
+}
+
+interface MoodEntry {
+  id: string;
+  mood: string;
+  label: string;
+  note: string;
+  date: string;
+  time: string;
+}
+
+const MOOD_OPTIONS: MoodOption[] = [
+  { emoji: '\\uD83D\\uDE04', label: 'Great', color: '${t.success}' },
+  { emoji: '\\uD83D\\uDE42', label: 'Good', color: '${t.accent}' },
+  { emoji: '\\uD83D\\uDE10', label: 'Okay', color: '${t.textSecondary}' },
+  { emoji: '\\uD83D\\uDE1F', label: 'Low', color: '#F59E0B' },
+  { emoji: '\\uD83D\\uDE22', label: 'Bad', color: '${t.error}' },
+];
+
+const MOOD_HISTORY: MoodEntry[] = [
+  { id: '1', mood: '\\uD83D\\uDE04', label: 'Great', note: 'Had a productive day at work', date: 'Today', time: '9:30 AM' },
+  { id: '2', mood: '\\uD83D\\uDE42', label: 'Good', note: 'Nice evening walk', date: 'Yesterday', time: '7:00 PM' },
+  { id: '3', mood: '\\uD83D\\uDE10', label: 'Okay', note: 'Feeling a bit tired', date: 'Yesterday', time: '2:00 PM' },
+  { id: '4', mood: '\\uD83D\\uDE04', label: 'Great', note: 'Great workout session!', date: 'Mar 13', time: '10:00 AM' },
+  { id: '5', mood: '\\uD83D\\uDE1F', label: 'Low', note: 'Stressful meeting', date: 'Mar 12', time: '4:00 PM' },
+  { id: '6', mood: '\\uD83D\\uDE42', label: 'Good', note: 'Caught up with a friend', date: 'Mar 12', time: '12:00 PM' },
+];
+
+const ${name} = () => {
+  const [selectedMood, setSelectedMood] = useState<number | null>(null);
+  const [journalText, setJournalText] = useState('');
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">How are you feeling?</Text>
+        <Text style={styles.subtitle}>Track your mood daily</Text>
+
+        <View style={styles.moodSelector}>
+          {MOOD_OPTIONS.map((mood, i) => (
+            <TouchableOpacity
+              key={i}
+              style={[styles.moodOption, selectedMood === i && { backgroundColor: mood.color + '1A', borderColor: mood.color }]}
+              onPress={() => setSelectedMood(i)}
+              accessibilityRole="button"
+              accessibilityLabel={mood.label}
+              accessibilityState={{ selected: selectedMood === i }}
+            >
+              <Text style={styles.moodEmoji}>{mood.emoji}</Text>
+              <Text style={[styles.moodLabel, selectedMood === i && { color: mood.color }]}>{mood.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <View style={styles.journalSection}>
+          <Text style={styles.journalLabel}>What's on your mind?</Text>
+          <TextInput
+            style={styles.journalInput}
+            placeholder="Write about your day..."
+            placeholderTextColor="${t.textSecondary}"
+            value={journalText}
+            onChangeText={setJournalText}
+            multiline
+            textAlignVertical="top"
+            accessibilityLabel="Journal entry"
+          />
+          <TouchableOpacity style={[styles.saveButton, (!selectedMood && selectedMood !== 0) && styles.saveButtonDisabled]} disabled={!selectedMood && selectedMood !== 0} accessibilityRole="button" accessibilityLabel="Save mood entry">
+            <Text style={styles.saveButtonText}>Save Entry</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.chartCard}>
+          <Text style={styles.sectionTitle}>Mood Trend</Text>
+          <View style={styles.chartPlaceholder} accessibilityLabel="Mood trend chart showing 7-day history">
+            <Text style={styles.chartText}>Mood History Chart</Text>
+          </View>
+        </View>
+
+        <Text style={styles.sectionTitle}>Recent Entries</Text>
+        {MOOD_HISTORY.map((entry) => (
+          <View key={entry.id} style={styles.entryCard}>
+            <Text style={styles.entryMood}>{entry.mood}</Text>
+            <View style={styles.entryContent}>
+              <View style={styles.entryHeader}>
+                <Text style={styles.entryLabel}>{entry.label}</Text>
+                <Text style={styles.entryTime}>{entry.date} \\u00b7 {entry.time}</Text>
+              </View>
+              <Text style={styles.entryNote} numberOfLines={2}>{entry.note}</Text>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 28, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 24 },
+  moodSelector: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24 },
+  moodOption: { alignItems: 'center', padding: 12, borderRadius: 16, borderWidth: 2, borderColor: 'transparent', flex: 1, marginHorizontal: 2 },
+  moodEmoji: { fontSize: 32, marginBottom: 4 },
+  moodLabel: { fontSize: 12, fontWeight: '500', color: '${t.textSecondary}' },
+  journalSection: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 16, marginBottom: 20 },
+  journalLabel: { fontSize: 15, fontWeight: '600', color: '${t.text}', marginBottom: 8 },
+  journalInput: { fontSize: 15, color: '${t.text}', minHeight: 80, paddingVertical: 0, marginBottom: 12, lineHeight: 22 },
+  saveButton: { backgroundColor: '${t.primary}', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  saveButtonDisabled: { opacity: 0.4 },
+  saveButtonText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  chartCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 20 },
+  chartPlaceholder: { height: 120, borderRadius: 12, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  chartText: { fontSize: 14, color: '${t.textSecondary}' },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}', marginBottom: 12 },
+  entryCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '${t.surface}', borderRadius: 12, padding: 14, marginBottom: 8, gap: 12 },
+  entryMood: { fontSize: 28 },
+  entryContent: { flex: 1 },
+  entryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  entryLabel: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  entryTime: { fontSize: 12, color: '${t.textSecondary}' },
+  entryNote: { fontSize: 14, color: '${t.textSecondary}', lineHeight: 20 },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Sleep Tracker Screen (Health) ──────────────────────────────────
+
+  private generateSleepTrackerScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Sleep tracker with duration, quality score, and weekly chart"}
+ * Generated by Mokkoi
+ */
+interface SleepNight {
+  day: string;
+  hours: number;
+  quality: number;
+  bedtime: string;
+  wakeup: string;
+}
+
+const SLEEP_DATA: SleepNight[] = [
+  { day: 'Mon', hours: 7.5, quality: 85, bedtime: '10:30 PM', wakeup: '6:00 AM' },
+  { day: 'Tue', hours: 6.8, quality: 72, bedtime: '11:15 PM', wakeup: '6:00 AM' },
+  { day: 'Wed', hours: 8.0, quality: 92, bedtime: '10:00 PM', wakeup: '6:00 AM' },
+  { day: 'Thu', hours: 7.2, quality: 80, bedtime: '10:45 PM', wakeup: '6:00 AM' },
+  { day: 'Fri', hours: 6.5, quality: 68, bedtime: '11:30 PM', wakeup: '6:00 AM' },
+  { day: 'Sat', hours: 8.5, quality: 95, bedtime: '11:00 PM', wakeup: '7:30 AM' },
+  { day: 'Sun', hours: 7.8, quality: 88, bedtime: '10:15 PM', wakeup: '6:00 AM' },
+];
+
+const ${name} = () => {
+  const lastNight = SLEEP_DATA[SLEEP_DATA.length - 1];
+  const avgHours = SLEEP_DATA.reduce((sum, n) => sum + n.hours, 0) / SLEEP_DATA.length;
+  const avgQuality = Math.round(SLEEP_DATA.reduce((sum, n) => sum + n.quality, 0) / SLEEP_DATA.length);
+
+  const getQualityColor = (quality: number) => {
+    if (quality >= 80) return '${t.success}';
+    if (quality >= 60) return '#F59E0B';
+    return '${t.error}';
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Sleep</Text>
+        <Text style={styles.subtitle}>Last night's summary</Text>
+
+        <View style={styles.mainCard}>
+          <View style={styles.sleepDuration}>
+            <Text style={styles.durationValue}>{lastNight.hours}h</Text>
+            <Text style={styles.durationLabel}>Sleep Duration</Text>
+          </View>
+          <View style={styles.sleepDetails}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailIcon}>\\uD83C\\uDF19</Text>
+              <Text style={styles.detailLabel}>Bedtime</Text>
+              <Text style={styles.detailValue}>{lastNight.bedtime}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailIcon}>\\u2600\\uFE0F</Text>
+              <Text style={styles.detailLabel}>Wake up</Text>
+              <Text style={styles.detailValue}>{lastNight.wakeup}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailIcon}>\\u2B50</Text>
+              <Text style={styles.detailLabel}>Quality</Text>
+              <Text style={[styles.detailValue, { color: getQualityColor(lastNight.quality) }]}>{lastNight.quality}%</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.chartCard}>
+          <View style={styles.chartHeader}>
+            <Text style={styles.sectionTitle}>Weekly Sleep</Text>
+            <Text style={styles.avgText}>Avg: {avgHours.toFixed(1)}h</Text>
+          </View>
+          <View style={styles.chartBars} accessibilityLabel={\\\`Weekly sleep chart, average \\\${avgHours.toFixed(1)} hours\\\`}>
+            {SLEEP_DATA.map((night, i) => (
+              <View key={i} style={styles.barCol}>
+                <View style={[styles.bar, { height: Math.max(8, (night.hours / 10) * 100), backgroundColor: getQualityColor(night.quality) }]} />
+                <Text style={styles.barHours}>{night.hours}h</Text>
+                <Text style={styles.barDay}>{night.day}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.statsRow}>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{avgHours.toFixed(1)}h</Text>
+            <Text style={styles.statLabel}>Avg Duration</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={[styles.statValue, { color: getQualityColor(avgQuality) }]}>{avgQuality}%</Text>
+            <Text style={styles.statLabel}>Avg Quality</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>10:30</Text>
+            <Text style={styles.statLabel}>Avg Bedtime</Text>
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.logButton} accessibilityRole="button" accessibilityLabel="Log last night's sleep">
+          <Text style={styles.logButtonText}>Log Sleep</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  subtitle: { fontSize: 15, color: '${t.textSecondary}', marginTop: 4, marginBottom: 20 },
+  mainCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 24, marginBottom: 16 },
+  sleepDuration: { alignItems: 'center', marginBottom: 20 },
+  durationValue: { fontSize: 48, fontWeight: '700', color: '${t.primary}' },
+  durationLabel: { fontSize: 14, color: '${t.textSecondary}', marginTop: 4 },
+  sleepDetails: { gap: 12 },
+  detailRow: { flexDirection: 'row', alignItems: 'center' },
+  detailIcon: { fontSize: 18, width: 32 },
+  detailLabel: { flex: 1, fontSize: 14, color: '${t.textSecondary}' },
+  detailValue: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  chartCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 16 },
+  chartHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  avgText: { fontSize: 13, color: '${t.textSecondary}' },
+  sectionTitle: { fontSize: 16, fontWeight: '600', color: '${t.text}' },
+  chartBars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120 },
+  barCol: { alignItems: 'center', flex: 1 },
+  bar: { width: 24, borderRadius: 4, marginBottom: 6 },
+  barHours: { fontSize: 10, color: '${t.textSecondary}', marginBottom: 4 },
+  barDay: { fontSize: 11, color: '${t.textSecondary}' },
+  statsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
+  statCard: { flex: 1, backgroundColor: '${t.surface}', borderRadius: 12, padding: 16, alignItems: 'center' },
+  statValue: { fontSize: 20, fontWeight: '700', color: '${t.text}' },
+  statLabel: { fontSize: 11, color: '${t.textSecondary}', marginTop: 4, textAlign: 'center' },
+  logButton: { backgroundColor: '${t.primary}', borderRadius: 12, paddingVertical: 16, alignItems: 'center' },
+  logButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── QR Scanner Screen (Utility) ─────────────────────────────────────
+
+  private generateQrScannerScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  TouchableOpacity,
+  StatusBar,
+  Dimensions,
+  FlatList,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "QR/barcode scanner with camera viewfinder, scan overlay, and history"}
+ * Generated by Mokkoi
+ */
+interface ScanResult {
+  id: string;
+  type: string;
+  content: string;
+  time: string;
+  icon: string;
+}
+
+const SCAN_HISTORY: ScanResult[] = [
+  { id: '1', type: 'URL', content: 'example.com/promo', time: '2 min ago', icon: '\\uD83C\\uDF10' },
+  { id: '2', type: 'Wi-Fi', content: 'CoffeeShop_5G', time: '1 hour ago', icon: '\\uD83D\\uDCF6' },
+  { id: '3', type: 'Contact', content: 'Jane Smith', time: 'Yesterday', icon: '\\uD83D\\uDC64' },
+  { id: '4', type: 'Product', content: 'SKU-482910', time: 'Yesterday', icon: '\\uD83D\\uDCE6' },
+];
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const VIEWFINDER_SIZE = SCREEN_WIDTH * 0.7;
+
+const ${name} = () => {
+  const [flashOn, setFlashOn] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
+      <View style={styles.cameraPlaceholder}>
+        <Text style={styles.cameraText}>Camera Preview</Text>
+      </View>
+
+      <SafeAreaView style={styles.overlay}>
+        <View style={styles.topBar}>
+          <TouchableOpacity style={styles.topButton} accessibilityRole="button" accessibilityLabel="Go back">
+            <Text style={styles.topButtonIcon}>\\u2190</Text>
+          </TouchableOpacity>
+          <Text style={styles.title} accessibilityRole="header">Scan QR Code</Text>
+          <TouchableOpacity style={styles.topButton} onPress={() => setFlashOn(!flashOn)} accessibilityRole="button" accessibilityLabel={flashOn ? 'Turn off flash' : 'Turn on flash'}>
+            <Text style={styles.topButtonIcon}>{flashOn ? '\\u26A1' : '\\uD83D\\uDD26'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.viewfinderArea}>
+          <View style={styles.viewfinder}>
+            <View style={[styles.corner, styles.cornerTL]} />
+            <View style={[styles.corner, styles.cornerTR]} />
+            <View style={[styles.corner, styles.cornerBL]} />
+            <View style={[styles.corner, styles.cornerBR]} />
+          </View>
+          <Text style={styles.hint}>Align QR code within the frame</Text>
+        </View>
+
+        <View style={styles.bottomSection}>
+          <View style={styles.tabBar}>
+            <TouchableOpacity style={[styles.tab, !showHistory && styles.tabActive]} onPress={() => setShowHistory(false)} accessibilityRole="tab" accessibilityState={{ selected: !showHistory }}>
+              <Text style={[styles.tabText, !showHistory && styles.tabTextActive]}>Scanner</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.tab, showHistory && styles.tabActive]} onPress={() => setShowHistory(true)} accessibilityRole="tab" accessibilityState={{ selected: showHistory }}>
+              <Text style={[styles.tabText, showHistory && styles.tabTextActive]}>History</Text>
+            </TouchableOpacity>
+          </View>
+
+          {showHistory && (
+            <FlatList
+              data={SCAN_HISTORY}
+              keyExtractor={(item) => item.id}
+              style={styles.historyList}
+              renderItem={({ item }) => (
+                <TouchableOpacity style={styles.historyItem} accessibilityRole="button" accessibilityLabel={\\\`\\\${item.type}: \\\${item.content}\\\`}>
+                  <Text style={styles.historyIcon}>{item.icon}</Text>
+                  <View style={styles.historyContent}>
+                    <Text style={styles.historyType}>{item.type}</Text>
+                    <Text style={styles.historyText} numberOfLines={1}>{item.content}</Text>
+                  </View>
+                  <Text style={styles.historyTime}>{item.time}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          )}
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#000000' },
+  cameraPlaceholder: { ...StyleSheet.absoluteFillObject, backgroundColor: '#1a1a1a', alignItems: 'center', justifyContent: 'center' },
+  cameraText: { fontSize: 16, color: '#555' },
+  overlay: { flex: 1 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: Platform.OS === 'ios' ? 8 : 16 },
+  topButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
+  topButtonIcon: { fontSize: 20, color: '#FFFFFF' },
+  title: { fontSize: 17, fontWeight: '600', color: '#FFFFFF' },
+  viewfinderArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  viewfinder: { width: VIEWFINDER_SIZE, height: VIEWFINDER_SIZE, position: 'relative' },
+  corner: { position: 'absolute', width: 32, height: 32, borderColor: '${t.primary}' },
+  cornerTL: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 8 },
+  cornerTR: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 8 },
+  cornerBL: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 8 },
+  cornerBR: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 8 },
+  hint: { fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 24 },
+  bottomSection: { paddingHorizontal: 20, paddingBottom: 20 },
+  tabBar: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: 4, marginBottom: 12 },
+  tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
+  tabActive: { backgroundColor: '${t.primary}' },
+  tabText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
+  tabTextActive: { color: '#FFFFFF' },
+  historyList: { maxHeight: 200 },
+  historyItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
+  historyIcon: { fontSize: 20, width: 36 },
+  historyContent: { flex: 1 },
+  historyType: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  historyText: { fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 1 },
+  historyTime: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Map / Location Screen (Utility) ────────────────────────────────
+
+  private generateMapLocationScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Map view with search, location cards, and nearby places"}
+ * Generated by Mokkoi
+ */
+interface Place {
+  id: string;
+  name: string;
+  category: string;
+  distance: string;
+  rating: number;
+  icon: string;
+}
+
+const NEARBY_PLACES: Place[] = [
+  { id: '1', name: 'Central Coffee', category: 'Cafe', distance: '0.2 mi', rating: 4.7, icon: '\\u2615' },
+  { id: '2', name: 'Green Park', category: 'Park', distance: '0.5 mi', rating: 4.5, icon: '\\uD83C\\uDF33' },
+  { id: '3', name: 'City Gym', category: 'Fitness', distance: '0.8 mi', rating: 4.3, icon: '\\uD83C\\uDFCB\\uFE0F' },
+  { id: '4', name: 'Metro Station', category: 'Transit', distance: '0.3 mi', rating: 4.0, icon: '\\uD83D\\uDE87' },
+  { id: '5', name: 'Fresh Market', category: 'Grocery', distance: '0.4 mi', rating: 4.6, icon: '\\uD83E\\uDD51' },
+];
+
+const ${name} = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <View style={styles.mapPlaceholder}>
+        <Text style={styles.mapText}>Map View</Text>
+        <View style={styles.mapPin}>
+          <Text style={styles.pinIcon}>\\uD83D\\uDCCD</Text>
+        </View>
+      </View>
+
+      <SafeAreaView style={styles.overlayTop}>
+        <View style={styles.searchBar}>
+          <Text style={styles.searchIcon}>\\uD83D\\uDD0D</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search places..."
+            placeholderTextColor="${t.textSecondary}"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            accessibilityLabel="Search places"
+          />
+          <TouchableOpacity style={styles.filterButton} accessibilityRole="button" accessibilityLabel="Filter results">
+            <Text style={styles.filterIcon}>\\u2699\\uFE0F</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+
+      <View style={styles.bottomSheet}>
+        <View style={styles.handle} />
+        <Text style={styles.sheetTitle}>Nearby Places</Text>
+        <ScrollView style={styles.placesList} contentContainerStyle={styles.placesContent}>
+          {NEARBY_PLACES.map((place) => (
+            <TouchableOpacity key={place.id} style={styles.placeCard} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`\\\${place.name}, \\\${place.category}, \\\${place.distance} away, \\\${place.rating} stars\\\`}>
+              <View style={styles.placeIcon}>
+                <Text style={styles.placeEmoji}>{place.icon}</Text>
+              </View>
+              <View style={styles.placeInfo}>
+                <Text style={styles.placeName}>{place.name}</Text>
+                <View style={styles.placeDetails}>
+                  <Text style={styles.placeCategory}>{place.category}</Text>
+                  <Text style={styles.placeDot}>\\u00b7</Text>
+                  <Text style={styles.placeDistance}>{place.distance}</Text>
+                  <Text style={styles.placeDot}>\\u00b7</Text>
+                  <Text style={styles.placeRating}>\\u2605 {place.rating}</Text>
+                </View>
+              </View>
+              <TouchableOpacity style={styles.directionsButton} accessibilityRole="button" accessibilityLabel={\\\`Directions to \\\${place.name}\\\`}>
+                <Text style={styles.directionsIcon}>\\u27A4</Text>
+              </TouchableOpacity>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  mapPlaceholder: { flex: 1, backgroundColor: '${t.surface}', alignItems: 'center', justifyContent: 'center' },
+  mapText: { fontSize: 18, color: '${t.textSecondary}' },
+  mapPin: { position: 'absolute', top: '45%', left: '48%' },
+  pinIcon: { fontSize: 32 },
+  overlayTop: { position: 'absolute', top: 0, left: 0, right: 0 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.background}', margin: 16, marginTop: Platform.OS === 'ios' ? 52 : 16, borderRadius: 12, paddingHorizontal: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
+  searchIcon: { fontSize: 16, marginRight: 8 },
+  searchInput: { flex: 1, fontSize: 15, color: '${t.text}', paddingVertical: 14 },
+  filterButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  filterIcon: { fontSize: 18 },
+  bottomSheet: { backgroundColor: '${t.background}', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 12, maxHeight: '45%' },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '${t.border}', alignSelf: 'center', marginBottom: 16 },
+  sheetTitle: { fontSize: 18, fontWeight: '700', color: '${t.text}', paddingHorizontal: 20, marginBottom: 12 },
+  placesList: { flex: 1 },
+  placesContent: { paddingHorizontal: 20, paddingBottom: 20 },
+  placeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 14, marginBottom: 8 },
+  placeIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center' },
+  placeEmoji: { fontSize: 20 },
+  placeInfo: { flex: 1, marginLeft: 12 },
+  placeName: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  placeDetails: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  placeCategory: { fontSize: 12, color: '${t.textSecondary}' },
+  placeDot: { fontSize: 8, color: '${t.textSecondary}' },
+  placeDistance: { fontSize: 12, color: '${t.textSecondary}' },
+  placeRating: { fontSize: 12, color: '#F59E0B' },
+  directionsButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: '${t.primary}', alignItems: 'center', justifyContent: 'center' },
+  directionsIcon: { fontSize: 14, color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Media Gallery Screen (Utility) ─────────────────────────────────
+
+  private generateMediaGalleryScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  StatusBar,
+  Dimensions,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Media gallery with photo grid, albums, and select mode"}
+ * Generated by Mokkoi
+ */
+interface Album {
+  id: string;
+  name: string;
+  count: number;
+  icon: string;
+}
+
+const ALBUMS: Album[] = [
+  { id: '1', name: 'All Photos', count: 842, icon: '\\uD83D\\uDCF7' },
+  { id: '2', name: 'Favorites', count: 56, icon: '\\u2764\\uFE0F' },
+  { id: '3', name: 'Videos', count: 23, icon: '\\uD83C\\uDFA5' },
+  { id: '4', name: 'Screenshots', count: 134, icon: '\\uD83D\\uDCF1' },
+  { id: '5', name: 'Travel', count: 210, icon: '\\u2708\\uFE0F' },
+];
+
+const PHOTOS = Array.from({ length: 24 }, (_, i) => ({
+  id: String(i + 1),
+  color: ['${t.primary}', '${t.accent}', '${t.success}', '${t.error}', '#8B5CF6', '#F59E0B'][i % 6],
+}));
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const PHOTO_SIZE = (SCREEN_WIDTH - 20 * 2 - 4 * 2) / 3;
+
+const ${name} = () => {
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [view, setView] = useState<'photos' | 'albums'>('photos');
+
+  const toggleSelect = (id: string) => {
+    const next = new Set(selected);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setSelected(next);
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <View style={styles.header}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Gallery</Text>
+        <TouchableOpacity style={styles.selectButton} onPress={() => { setSelectMode(!selectMode); setSelected(new Set()); }} accessibilityRole="button" accessibilityLabel={selectMode ? 'Cancel selection' : 'Select photos'}>
+          <Text style={styles.selectText}>{selectMode ? 'Cancel' : 'Select'}</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.tabBar}>
+        <TouchableOpacity style={[styles.tab, view === 'photos' && styles.tabActive]} onPress={() => setView('photos')} accessibilityRole="tab" accessibilityState={{ selected: view === 'photos' }}>
+          <Text style={[styles.tabText, view === 'photos' && styles.tabTextActive]}>Photos</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.tab, view === 'albums' && styles.tabActive]} onPress={() => setView('albums')} accessibilityRole="tab" accessibilityState={{ selected: view === 'albums' }}>
+          <Text style={[styles.tabText, view === 'albums' && styles.tabTextActive]}>Albums</Text>
+        </TouchableOpacity>
+      </View>
+
+      {view === 'photos' ? (
+        <FlatList
+          data={PHOTOS}
+          numColumns={3}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.grid}
+          columnWrapperStyle={styles.gridRow}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={[styles.photoCell, { backgroundColor: item.color + '40' }]}
+              onPress={() => selectMode ? toggleSelect(item.id) : null}
+              activeOpacity={selectMode ? 0.7 : 1}
+              accessibilityRole={selectMode ? 'checkbox' : 'image'}
+              accessibilityState={selectMode ? { checked: selected.has(item.id) } : undefined}
+            >
+              {selectMode && (
+                <View style={[styles.checkCircle, selected.has(item.id) && styles.checkCircleSelected]}>
+                  {selected.has(item.id) && <Text style={styles.checkMark}>\\u2713</Text>}
+                </View>
+              )}
+            </TouchableOpacity>
+          )}
+        />
+      ) : (
+        <FlatList
+          data={ALBUMS}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.albumList}
+          renderItem={({ item }) => (
+            <TouchableOpacity style={styles.albumRow} accessibilityRole="button" accessibilityLabel={\\\`Album: \\\${item.name}, \\\${item.count} items\\\`}>
+              <View style={styles.albumCover}>
+                <Text style={styles.albumIcon}>{item.icon}</Text>
+              </View>
+              <View style={styles.albumInfo}>
+                <Text style={styles.albumName}>{item.name}</Text>
+                <Text style={styles.albumCount}>{item.count} items</Text>
+              </View>
+              <Text style={styles.chevron}>\\u203A</Text>
+            </TouchableOpacity>
+          )}
+        />
+      )}
+
+      {selectMode && selected.size > 0 && (
+        <View style={styles.selectionBar}>
+          <Text style={styles.selectionText}>{selected.size} selected</Text>
+          <View style={styles.selectionActions}>
+            <TouchableOpacity style={styles.actionButton} accessibilityRole="button" accessibilityLabel="Share selected">
+              <Text style={styles.actionIcon}>\\u27A4</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.actionButton} accessibilityRole="button" accessibilityLabel="Delete selected">
+              <Text style={styles.actionIcon}>\\uD83D\\uDDD1</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginTop: Platform.OS === 'ios' ? 8 : 16 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}' },
+  selectButton: { paddingVertical: 8, paddingHorizontal: 16 },
+  selectText: { fontSize: 15, fontWeight: '600', color: '${t.primary}' },
+  tabBar: { flexDirection: 'row', marginHorizontal: 20, marginVertical: 12, backgroundColor: '${t.surface}', borderRadius: 12, padding: 4 },
+  tab: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 10 },
+  tabActive: { backgroundColor: '${t.primary}' },
+  tabText: { fontSize: 14, fontWeight: '600', color: '${t.textSecondary}' },
+  tabTextActive: { color: '#FFFFFF' },
+  grid: { paddingHorizontal: 20, paddingBottom: 40 },
+  gridRow: { gap: 4, marginBottom: 4 },
+  photoCell: { width: PHOTO_SIZE, height: PHOTO_SIZE, borderRadius: 4, position: 'relative' },
+  checkCircle: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  checkCircleSelected: { backgroundColor: '${t.primary}', borderColor: '${t.primary}' },
+  checkMark: { fontSize: 12, color: '#FFFFFF', fontWeight: '700' },
+  albumList: { paddingHorizontal: 20, paddingBottom: 40 },
+  albumRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '${t.surface}', borderRadius: 12, padding: 12, marginBottom: 8 },
+  albumCover: { width: 56, height: 56, borderRadius: 8, backgroundColor: '${t.background}', alignItems: 'center', justifyContent: 'center' },
+  albumIcon: { fontSize: 24 },
+  albumInfo: { flex: 1, marginLeft: 12 },
+  albumName: { fontSize: 16, fontWeight: '600', color: '${t.text}' },
+  albumCount: { fontSize: 13, color: '${t.textSecondary}', marginTop: 2 },
+  chevron: { fontSize: 22, color: '${t.textSecondary}' },
+  selectionBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '${t.surface}', paddingVertical: 12, paddingHorizontal: 20, borderTopWidth: 1, borderTopColor: '${t.border}' },
+  selectionText: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  selectionActions: { flexDirection: 'row', gap: 12 },
+  actionButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '${t.primary}', alignItems: 'center', justifyContent: 'center' },
+  actionIcon: { fontSize: 16, color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Calendar / Schedule Screen (Utility) ───────────────────────────
+
+  private generateCalendarScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Calendar with month view, event list, and add event"}
+ * Generated by Mokkoi
+ */
+interface CalendarEvent {
+  id: string;
+  title: string;
+  time: string;
+  duration: string;
+  color: string;
+  location?: string;
+}
+
+const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+const EVENTS: CalendarEvent[] = [
+  { id: '1', title: 'Team Standup', time: '9:00 AM', duration: '30 min', color: '${t.primary}', location: 'Zoom' },
+  { id: '2', title: 'Design Review', time: '11:00 AM', duration: '1 hr', color: '${t.accent}', location: 'Room 204' },
+  { id: '3', title: 'Lunch with Sarah', time: '12:30 PM', duration: '1 hr', color: '${t.success}', location: 'Cafe Blue' },
+  { id: '4', title: 'Sprint Planning', time: '2:00 PM', duration: '1.5 hr', color: '#8B5CF6', location: 'Main Conference' },
+  { id: '5', title: 'Gym', time: '6:00 PM', duration: '1 hr', color: '#F59E0B' },
+];
+
+const ${name} = () => {
+  const [selectedDay, setSelectedDay] = useState(15);
+  const today = 15;
+
+  const calendarDays = Array.from({ length: 35 }, (_, i) => {
+    const day = i - 5;
+    return day >= 1 && day <= 31 ? day : null;
+  });
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.header}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous month">
+            <Text style={styles.navArrow}>\\u2039</Text>
+          </TouchableOpacity>
+          <Text style={styles.monthTitle} accessibilityRole="header">March 2026</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next month">
+            <Text style={styles.navArrow}>\\u203A</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.calendar}>
+          <View style={styles.weekHeader}>
+            {DAYS.map((d, i) => (
+              <Text key={i} style={styles.weekDay}>{d}</Text>
+            ))}
+          </View>
+          <View style={styles.daysGrid}>
+            {calendarDays.map((day, i) => (
+              <TouchableOpacity
+                key={i}
+                style={[styles.dayCell, day === selectedDay && styles.dayCellSelected, day === today && day !== selectedDay && styles.dayCellToday]}
+                onPress={() => day && setSelectedDay(day)}
+                disabled={!day}
+                accessibilityRole="button"
+                accessibilityLabel={day ? \\\`March \\\${day}\\\` : undefined}
+                accessibilityState={day ? { selected: day === selectedDay } : undefined}
+              >
+                <Text style={[styles.dayText, day === selectedDay && styles.dayTextSelected, !day && styles.dayTextEmpty]}>
+                  {day || ''}
+                </Text>
+                {day && [8, 12, 15, 22].includes(day) && <View style={[styles.eventDot, day === selectedDay && styles.eventDotSelected]} />}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.eventsSection}>
+          <View style={styles.eventsSectionHeader}>
+            <Text style={styles.sectionTitle}>March {selectedDay}</Text>
+            <Text style={styles.eventCount}>{EVENTS.length} events</Text>
+          </View>
+
+          {EVENTS.map((event) => (
+            <TouchableOpacity key={event.id} style={styles.eventCard} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={\\\`\\\${event.title} at \\\${event.time}, \\\${event.duration}\\\`}>
+              <View style={[styles.eventBar, { backgroundColor: event.color }]} />
+              <View style={styles.eventContent}>
+                <Text style={styles.eventTitle}>{event.title}</Text>
+                <Text style={styles.eventTime}>{event.time} \\u00b7 {event.duration}</Text>
+                {event.location && <Text style={styles.eventLocation}>\\uD83D\\uDCCD {event.location}</Text>}
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <TouchableOpacity style={styles.addButton} accessibilityRole="button" accessibilityLabel="Add event">
+          <Text style={styles.addButtonText}>+ Add Event</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 20 },
+  navArrow: { fontSize: 28, color: '${t.textSecondary}', padding: 8 },
+  monthTitle: { fontSize: 20, fontWeight: '700', color: '${t.text}' },
+  calendar: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 16, marginBottom: 24 },
+  weekHeader: { flexDirection: 'row', marginBottom: 8 },
+  weekDay: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600', color: '${t.textSecondary}' },
+  daysGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  dayCell: { width: '14.28%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  dayCellSelected: { backgroundColor: '${t.primary}', borderRadius: 20 },
+  dayCellToday: { borderWidth: 1, borderColor: '${t.primary}', borderRadius: 20 },
+  dayText: { fontSize: 15, color: '${t.text}' },
+  dayTextSelected: { color: '#FFFFFF', fontWeight: '700' },
+  dayTextEmpty: { color: 'transparent' },
+  eventDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '${t.primary}', marginTop: 2 },
+  eventDotSelected: { backgroundColor: '#FFFFFF' },
+  eventsSection: { marginBottom: 16 },
+  eventsSectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: '${t.text}' },
+  eventCount: { fontSize: 13, color: '${t.textSecondary}' },
+  eventCard: { flexDirection: 'row', backgroundColor: '${t.surface}', borderRadius: 12, overflow: 'hidden', marginBottom: 8 },
+  eventBar: { width: 4 },
+  eventContent: { flex: 1, padding: 14 },
+  eventTitle: { fontSize: 15, fontWeight: '600', color: '${t.text}' },
+  eventTime: { fontSize: 13, color: '${t.textSecondary}', marginTop: 4 },
+  eventLocation: { fontSize: 12, color: '${t.textSecondary}', marginTop: 4 },
+  addButton: { backgroundColor: '${t.primary}', borderRadius: 12, paddingVertical: 16, alignItems: 'center' },
+  addButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
+
+export default ${name};
+`;
+  }
+
+  // ── Analytics / Stats Screen (Utility) ─────────────────────────────
+
+  private generateAnalyticsScreen(p: GenerateParams): string {
+    const name = this.toPascalCase(p.name);
+    const t = p.tokens;
+
+    return `import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+} from 'react-native';
+
+/**
+ * ${name}
+ * ${p.description || "Analytics dashboard with metric cards, charts, and date range picker"}
+ * Generated by Mokkoi
+ */
+interface Metric {
+  label: string;
+  value: string;
+  change: string;
+  positive: boolean;
+  icon: string;
+}
+
+const METRICS: Metric[] = [
+  { label: 'Total Views', value: '124.5K', change: '+18.2%', positive: true, icon: '\\uD83D\\uDC41' },
+  { label: 'Conversions', value: '3,842', change: '+12.5%', positive: true, icon: '\\uD83C\\uDFAF' },
+  { label: 'Bounce Rate', value: '32.1%', change: '-4.3%', positive: true, icon: '\\uD83D\\uDCC9' },
+  { label: 'Avg. Duration', value: '4m 32s', change: '+8.1%', positive: true, icon: '\\u23F1' },
+];
+
+const DATE_RANGES = ['24h', '7d', '30d', '90d', '1y'];
+
+const CHART_DATA = [
+  { label: 'Mon', value: 65 },
+  { label: 'Tue', value: 78 },
+  { label: 'Wed', value: 52 },
+  { label: 'Thu', value: 88 },
+  { label: 'Fri', value: 95 },
+  { label: 'Sat', value: 72 },
+  { label: 'Sun', value: 60 },
+];
+
+const TOP_SOURCES = [
+  { name: 'Direct', value: '42%', count: '52.4K', color: '${t.primary}' },
+  { name: 'Social Media', value: '28%', count: '34.8K', color: '${t.accent}' },
+  { name: 'Search', value: '18%', count: '22.4K', color: '${t.success}' },
+  { name: 'Referral', value: '8%', count: '10.2K', color: '#F59E0B' },
+  { name: 'Email', value: '4%', count: '4.7K', color: '#8B5CF6' },
+];
+
+const ${name} = () => {
+  const [dateRange, setDateRange] = useState('7d');
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="${t.background}" />
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.screenTitle} accessibilityRole="header">Analytics</Text>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateRanges}>
+          {DATE_RANGES.map((range) => (
+            <TouchableOpacity
+              key={range}
+              style={[styles.dateChip, dateRange === range && styles.dateChipActive]}
+              onPress={() => setDateRange(range)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: dateRange === range }}
+            >
+              <Text style={[styles.dateChipText, dateRange === range && styles.dateChipTextActive]}>{range}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        <View style={styles.metricsGrid}>
+          {METRICS.map((metric, i) => (
+            <View key={i} style={styles.metricCard} accessibilityLabel={\\\`\\\${metric.label}: \\\${metric.value}, \\\${metric.change}\\\`}>
+              <View style={styles.metricHeader}>
+                <Text style={styles.metricIcon}>{metric.icon}</Text>
+                <Text style={[styles.metricChange, metric.positive ? styles.positive : styles.negative]}>{metric.change}</Text>
+              </View>
+              <Text style={styles.metricValue}>{metric.value}</Text>
+              <Text style={styles.metricLabel}>{metric.label}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.chartCard}>
+          <Text style={styles.chartTitle}>Traffic Overview</Text>
+          <View style={styles.chartArea} accessibilityLabel="Weekly traffic bar chart">
+            {CHART_DATA.map((point, i) => (
+              <View key={i} style={styles.chartCol}>
+                <View style={[styles.chartBar, { height: point.value }]} />
+                <Text style={styles.chartLabel}>{point.label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.sourcesCard}>
+          <Text style={styles.sourcesTitle}>Top Sources</Text>
+          {TOP_SOURCES.map((source, i) => (
+            <View key={i} style={styles.sourceRow} accessibilityLabel={\\\`\\\${source.name}: \\\${source.value}, \\\${source.count} visits\\\`}>
+              <View style={[styles.sourceDot, { backgroundColor: source.color }]} />
+              <Text style={styles.sourceName}>{source.name}</Text>
+              <Text style={styles.sourceCount}>{source.count}</Text>
+              <Text style={styles.sourcePercent}>{source.value}</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '${t.background}' },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  screenTitle: { fontSize: 32, fontWeight: '700', color: '${t.text}', marginTop: Platform.OS === 'ios' ? 8 : 16, marginBottom: 16 },
+  dateRanges: { gap: 8, marginBottom: 20 },
+  dateChip: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '${t.surface}' },
+  dateChipActive: { backgroundColor: '${t.primary}' },
+  dateChipText: { fontSize: 13, fontWeight: '600', color: '${t.textSecondary}' },
+  dateChipTextActive: { color: '#FFFFFF' },
+  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  metricCard: { width: '48%', flexGrow: 1, backgroundColor: '${t.surface}', borderRadius: 16, padding: 16 },
+  metricHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  metricIcon: { fontSize: 20 },
+  metricChange: { fontSize: 12, fontWeight: '600' },
+  positive: { color: '${t.success}' },
+  negative: { color: '${t.error}' },
+  metricValue: { fontSize: 24, fontWeight: '700', color: '${t.text}' },
+  metricLabel: { fontSize: 13, color: '${t.textSecondary}', marginTop: 4 },
+  chartCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20, marginBottom: 16 },
+  chartTitle: { fontSize: 16, fontWeight: '600', color: '${t.text}', marginBottom: 16 },
+  chartArea: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120 },
+  chartCol: { alignItems: 'center', flex: 1 },
+  chartBar: { width: 24, backgroundColor: '${t.primary}', borderRadius: 4, marginBottom: 8 },
+  chartLabel: { fontSize: 11, color: '${t.textSecondary}' },
+  sourcesCard: { backgroundColor: '${t.surface}', borderRadius: 16, padding: 20 },
+  sourcesTitle: { fontSize: 16, fontWeight: '600', color: '${t.text}', marginBottom: 16 },
+  sourceRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '${t.border}' },
+  sourceDot: { width: 10, height: 10, borderRadius: 5, marginRight: 10 },
+  sourceName: { flex: 1, fontSize: 14, color: '${t.text}' },
+  sourceCount: { fontSize: 13, color: '${t.textSecondary}', marginRight: 12 },
+  sourcePercent: { fontSize: 14, fontWeight: '600', color: '${t.text}', minWidth: 40, textAlign: 'right' },
 });
 
 export default ${name};
