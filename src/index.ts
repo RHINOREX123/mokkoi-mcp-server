@@ -45,7 +45,8 @@ server.tool(
       description: args.description,
       components: args.components,
       tokens,
-      appCategory: store.getProject().appCategory,
+      appCategory: args.appCategory ?? store.getProject().appCategory,
+      platform: args.platform,
     });
 
     const violations = rules.validate(code, tokens);

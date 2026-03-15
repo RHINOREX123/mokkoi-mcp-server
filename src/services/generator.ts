@@ -1,5 +1,7 @@
 import type { DesignTokens, ScreenCategory, AppCategory } from "../types.js";
 
+export type Platform = "ios" | "android" | "both";
+
 interface GenerateParams {
   name: string;
   category: ScreenCategory;
@@ -7,6 +9,7 @@ interface GenerateParams {
   components: string[];
   tokens: DesignTokens;
   appCategory?: AppCategory;
+  platform?: Platform;
 }
 
 interface AppCategoryFlavor {
@@ -38,9 +41,9 @@ export class ScreenGenerator {
         return this.generateProfileScreen(params);
       case "dashboard":
         if (/home|feed/.test(hint)) return this.generateHomeScreen(params);
-        if (/wallet|balance|fintech/.test(hint) || app === "finance")
+        if (/wallet|balance|fintech/.test(hint) || app === "finance" || app === "fintech")
           return this.generateWalletScreen(params);
-        if (/activity|rings|fitness|streak|progress.?ring/.test(hint) || app === "health")
+        if (/activity|rings|fitness|streak|progress.?ring/.test(hint) || app === "health" || app === "fitness")
           return this.generateActivityRingsScreen(params);
         if (/portfolio|holdings|invest/.test(hint))
           return this.generateInvestmentPortfolioScreen(params);
@@ -50,7 +53,7 @@ export class ScreenGenerator {
       case "list":
         if (/notif/.test(hint))
           return this.generateNotificationsScreen(params);
-        if (/transaction|payment/.test(hint) || app === "finance")
+        if (/transaction|payment/.test(hint) || app === "finance" || app === "fintech")
           return this.generateTransactionHistoryScreen(params);
         if (/product|shop|catalog/.test(hint) || app === "ecommerce")
           return this.generateProductListingScreen(params);
@@ -66,11 +69,17 @@ export class ScreenGenerator {
           return this.generateMessagesListScreen(params);
         if (/medication|medicine|pill|prescription/.test(hint))
           return this.generateMedicationTrackerScreen(params);
-        if (app === "health")
+        if (app === "health" || app === "fitness")
           return this.generateWorkoutTrackerScreen(params);
         if (app === "social")
           return this.generateUserFeedScreen(params);
         return this.generateListScreen(params);
+      case "feed":
+        if (/notif/.test(hint))
+          return this.generateNotificationsScreen(params);
+        if (app === "social")
+          return this.generateUserFeedScreen(params);
+        return this.generateUserFeedScreen(params);
       case "detail":
         if (/product|shop|ecommerce/.test(hint) || app === "ecommerce")
           return this.generateProductDetailScreen(params);
@@ -164,6 +173,7 @@ export class ScreenGenerator {
   private getAppCategoryFlavor(appCategory?: AppCategory): AppCategoryFlavor | null {
     switch (appCategory) {
       case "health":
+      case "fitness":
         return {
           dashboardMetrics: [
             { label: 'Steps Today', value: '8,432', change: '+18%' },
@@ -208,6 +218,7 @@ export class ScreenGenerator {
           homeGreetingSuffix: 'Ready to crush your goals today?',
         };
       case "finance":
+      case "fintech":
         return {
           dashboardMetrics: [
             { label: 'Total Balance', value: '\\$24,831', change: '+3.2%' },

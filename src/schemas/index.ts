@@ -8,9 +8,27 @@ const screenCategoryEnum = z.enum([
   "list",
   "detail",
   "form",
+  "feed",
   "onboarding",
   "other",
 ]);
+
+const appCategoryEnum = z.enum([
+  "fitness",
+  "fintech",
+  "social",
+  "ecommerce",
+  "health",
+  "education",
+  "travel",
+  "food",
+  "productivity",
+  "finance",
+  "entertainment",
+  "other",
+]);
+
+const platformEnum = z.enum(["ios", "android", "both"]);
 
 const hexColor = z
   .string()
@@ -34,6 +52,14 @@ export const CreateScreenSchema = {
     .describe(
       "UI components to include (e.g. ['header', 'text-input', 'button'])"
     ),
+  appCategory: appCategoryEnum
+    .optional()
+    .default("other")
+    .describe("App domain category (e.g. 'fitness', 'fintech', 'social')"),
+  platform: platformEnum
+    .optional()
+    .default("both")
+    .describe("Target platform: 'ios', 'android', or 'both'"),
 };
 
 export const GetScreenSchema = {

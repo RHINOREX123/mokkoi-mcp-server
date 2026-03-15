@@ -22,17 +22,22 @@ export const SCREEN_CATEGORIES: ScreenCategory[] = [
   "list",
   "detail",
   "form",
+  "feed",
   "onboarding",
   "other",
 ];
 
 export const APP_CATEGORIES: AppCategory[] = [
+  "fitness",
+  "fintech",
   "social",
   "ecommerce",
-  "productivity",
   "health",
-  "finance",
   "education",
+  "travel",
+  "food",
+  "productivity",
+  "finance",
   "entertainment",
   "other",
 ];
